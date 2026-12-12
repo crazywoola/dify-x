@@ -2,10 +2,20 @@ const $ = (selector) => document.querySelector(selector);
 const search = $("input");
 const results = $("#results");
 const params = new URLSearchParams(location.search);
+const engineLabels = {
+  story: ["滚动叙事", "Story"],
+  space: ["三维画布", "Space"],
+  classic: ["经典", "Classic"],
+};
+let engine = "story";
 let saved;
 try {
+  const preference = localStorage.getItem("difyx.engine");
+  if (Object.hasOwn(engineLabels, preference)) engine = preference;
   saved = localStorage.getItem("difyx.lang");
 } catch {}
+if (Object.hasOwn(engineLabels, params.get("engine")))
+  engine = params.get("engine");
 let zh =
   ([params.get("lang"), saved].find((value) => ["en", "zh"].includes(value)) ||
     navigator.language.slice(0, 2)) === "zh";
@@ -172,7 +182,10 @@ function card(d, i, position) {
  <button class="save"><svg><use href="#bookmark"/></svg></button>`;
   const link = item.querySelector("a");
   link.href =
-    d.id + "/" + (zh || d.englishOnly ? "index.html" : "index_en.html");
+    d.id +
+    "/" +
+    (zh || d.englishOnly ? "index.html" : "index_en.html") +
+    (engine === "classic" ? "" : "?engine=" + engine);
   const peek = item.querySelector(".peek");
   peek.title = peek.ariaLabel =
     tr("预览", "Preview") + " · " + tr(d.titleZh, d.titleEn);
@@ -247,7 +260,26 @@ function setGrid(value) {
   $("#list").setAttribute("aria-pressed", !grid);
 }
 
+function updateEngines() {
+  $("#engines").ariaLabel = tr("演示引擎", "Playback engine");
+  for (const button of $("#engines").children) {
+    const id = button.dataset.engine;
+    button.querySelector("span").textContent = tr(...engineLabels[id]);
+    button.setAttribute("aria-pressed", id === engine);
+    button.onclick = () => {
+      engine = id;
+      try {
+        localStorage.setItem("difyx.engine", id);
+      } catch {}
+      params.set("engine", id);
+      history.replaceState(null, "", "?" + params + location.hash);
+      updateEngines();
+      render();
+    };
+  }
+}
 function update() {
+  updateEngines();
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("h1").textContent = tr("演讲与工作坊", "Talks & Workshops");
   document.title = "Dify X · " + $("h1").textContent;

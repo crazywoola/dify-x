@@ -1,0 +1,405 @@
+.dx-dock,
+.dx-universe,
+.dx-universe *,
+.dx-dock * {
+  box-sizing: border-box;
+  font-family: Inter, system-ui, "PingFang SC", sans-serif;
+}
+.dx-dock {
+  position: fixed;
+  z-index: 10001;
+  left: 50%;
+  bottom: max(13px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 5px 7px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border-radius: 25px;
+  background: rgba(14, 19, 37, 0.9);
+  color: white;
+  box-shadow: 0 5px 22px #12152f26;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff30;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.dx-dock button,
+.dx-universe button {
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dx-dock button {
+  height: 34px;
+  min-width: 34px;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+}
+.dx-dock svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dx-dock button:hover,
+.dx-dock button:focus-visible,
+.dx-dock [aria-pressed="true"] {
+  background: #ffffff24;
+}
+.dx-dock button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dx-dock output {
+  font-size: 12px;
+  line-height: 1;
+  min-width: 48px;
+  text-align: center;
+  font-weight: 600;
+  color: #f3f6ff;
+  font-variant-numeric: tabular-nums;
+}
+.dx-dock .dx-choice {
+  padding: 0 10px 0 12px;
+  background: #ffffff12;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dx-choice svg {
+  width: 13px;
+  height: 13px;
+}
+body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+.dx-dock:focus-within {
+  opacity: 1;
+}
+@media (max-width: 450px) {
+  .dx-dock {
+    left: auto;
+    right: 10px;
+    transform: none;
+  }
+  body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-dock {
+    transition: none;
+  }
+}
+@media print {
+  .dx-dock,
+  .dx-universe,
+  .dx-track {
+    display: none !important;
+  }
+}
+html.dx-story {
+  overflow-y: auto !important;
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+  scroll-behavior: auto !important;
+}
+html.dx-story body {
+  overflow: visible !important;
+  height: 100dvh !important;
+}
+html.dx-story body > .reveal {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100%;
+  transform-origin: 50% 50%;
+}
+.dx-track {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  width: 1px;
+}
+html.dx-story .reveal {
+  touch-action: pan-y pinch-zoom;
+}
+html.dx-story:has(dialog[open]) {
+  overflow: hidden !important;
+}
+.dx-story-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #2145ff, #5d8fff);
+  transform-origin: left;
+  z-index: 82;
+  pointer-events: none;
+}
+
+/* The map is a separate visual layer. Its buttons contain titles, never notes. */
+.dx-universe {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 10000;
+  color: #ecf4ff;
+  background:
+    radial-gradient(ellipse at 40% 0%, #142752, transparent 67%),
+    radial-gradient(ellipse at 100% 90%, #241b4e, transparent 63%), #060c1c;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.23s,
+    visibility 0.23s;
+}
+.dx-universe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: radial-gradient(#899ee580 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(transparent, #000 19%, #000 80%, transparent);
+}
+.dx-visible {
+  opacity: 1;
+  visibility: visible;
+}
+.dx-mapped .dx-universe {
+  pointer-events: auto;
+}
+.dx-mapped .dx-idle {
+  opacity: 1;
+}
+.dx-pan {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.dx-pan:active {
+  cursor: grabbing;
+}
+.dx-universe button.dx-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  width: 392px;
+  height: 206px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 27px;
+  padding: 25px 30px 30px;
+  background: linear-gradient(125deg, #243a61, #111f38);
+  border: 2px solid #55709d;
+  box-shadow: 0 16px 28px #0003;
+  transition:
+    box-shadow 0.22s,
+    border-color 0.22s;
+}
+.dx-node:nth-child(4n + 2) {
+  background: linear-gradient(125deg, #302a60, #1c213f) !important;
+  border-color: #7069a8 !important;
+}
+.dx-node:nth-child(4n + 3) {
+  background: linear-gradient(125deg, #153758, #112039) !important;
+}
+.dx-node[aria-current="step"],
+.dx-universe button.dx-node:hover,
+.dx-universe button.dx-node:focus-visible {
+  border-color: #afdeff !important;
+  background: linear-gradient(125deg, #416bff, #263ac7) !important;
+  box-shadow: 0 0 45px #3986ff65;
+}
+.dx-node span {
+  font:
+    500 23px/1 ui-monospace,
+    monospace;
+  color: #aeceff;
+  letter-spacing: 0.04em;
+}
+.dx-node span:after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #81c5ff;
+  position: absolute;
+  right: 28px;
+  top: 29px;
+  box-shadow: 0 0 18px #8ec5ff80;
+}
+.dx-node[aria-current="step"] span:after {
+  background: #b5ffdf;
+  box-shadow: 0 0 23px #8affcb;
+}
+.dx-node b {
+  font-size: 30px;
+  line-height: 1.22;
+  font-weight: 620;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  letter-spacing: -0.02em;
+}
+/* Composite the map as one layer while zoomed. With hundreds of wire
+   segments, Chromium can otherwise cull partially visible nodes. */
+.dx-zoomed #dx-camera > div {
+  transform-style: flat !important;
+}
+.dx-edges {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.dx-edges i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 4px;
+  background: #85bfff;
+  box-shadow: 0 0 13px #358dff;
+  transform-origin: 0 50%;
+}
+.dx-map-header {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  inset: 24px 3vw auto;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dx-mapped .dx-map-header {
+  opacity: 1;
+}
+.dx-map-header > div:first-child {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.dx-map-header strong {
+  font-weight: 650;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: white;
+}
+.dx-map-header span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #a6b5d9;
+}
+.dx-map-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dx-map-tools button {
+  background: #fff1;
+  min-width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.dx-map-tools :is([data-minus], [data-plus]) {
+  font-size: 20px;
+}
+.dx-map-tools button:hover {
+  background: #fff3;
+}
+.dx-map-tools [data-open] {
+  background: white;
+  color: #101936;
+  padding: 0 16px;
+  margin-left: 7px;
+}
+.dx-map-tools [data-open]:hover {
+  background: #d9e7ff;
+}
+.dx-mapped .dx-menu {
+  z-index: 10001;
+  background: #1e2c48;
+  color: white;
+}
+@media (max-width: 740px) {
+  .dx-map-header {
+    inset: 18px 15px auto;
+  }
+  .dx-map-header strong {
+    font-size: 16px;
+  }
+  .dx-map-tools {
+    gap: 4px;
+  }
+  .dx-map-tools button {
+    min-width: 31px;
+    padding: 0 8px;
+  }
+  .dx-map-tools [data-open] {
+    padding: 0 9px;
+    margin-left: 2px;
+  }
+  .dx-map-header span {
+    max-width: 36vw;
+  }
+}
+@media (max-width: 419px) {
+  .dx-map-header span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-universe,
+  .dx-universe * {
+    transition: none !important;
+  }
+}
+@media (max-width: 355px) {
+  .dx-dock {
+    padding: 4px;
+    right: 5px;
+  }
+  .dx-dock button {
+    min-width: 31px;
+  }
+  .dx-dock .dx-choice {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .dx-map-header {
+    inset: 12px 10px auto;
+    gap: 6px;
+  }
+  .dx-map-header strong {
+    font-size: 14px;
+  }
+}

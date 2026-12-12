@@ -282,3 +282,29 @@ button.dx-menu:focus-visible {
     height: 36px;
   }
 }
+.dx-engines {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #f2f5fb;
+  border-radius: 13px;
+  margin-bottom: 12px;
+}
+.dx-engines a {
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  justify-content: center;
+  padding: 9px 1px;
+}
+.dx-engines a[aria-current="true"] {
+  color: #1943eb;
+  background: white;
+  box-shadow: 0 2px 5px #1232a214;
+}
+@media (max-width: 500px) {
+  .dx-engines a {
+    font-size: 12px;
+  }
+}
