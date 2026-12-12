@@ -1,0 +1,284 @@
+/* Shared player UI stays outside .reveal and the slide coordinate system. */
+.dx-menu,
+.dx-dialog,
+.dx-dialog * {
+  box-sizing: border-box;
+  font-family: Inter, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.dx-menu,
+.dx-dialog button,
+.dx-dialog a {
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+}
+button.dx-menu {
+  position: fixed;
+  z-index: 80;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8b99b64a;
+  background: #ffffffed;
+  color: #313b57;
+  border-radius: 13px;
+  box-shadow: 0 3px 15px #0c1b3715;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.dx-menu svg {
+  width: 19px;
+  height: 19px;
+}
+button.dx-menu:hover,
+button.dx-menu:focus-visible {
+  color: white;
+  background: #1645f5;
+}
+.dx-dialog {
+  width: min(94vw, 540px);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 20px;
+  color: #161f38;
+  background: white;
+  box-shadow: 0 20px 100px #0e133e38;
+  border: 0;
+  border-radius: 22px;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+}
+.dx-dialog::backdrop {
+  background: #0d153e75;
+  backdrop-filter: blur(5px);
+}
+.dx-dialog header,
+.dx-dialog button,
+.dx-dialog a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: inherit;
+  gap: 12px;
+}
+.dx-dialog [hidden] {
+  display: none;
+}
+.dx-dialog header {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.dx-dialog header button {
+  font-size: 24px;
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f3f5fa;
+}
+.dx-dialog input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  padding: 11px 14px;
+  background: #f6f8ff;
+  border-radius: 11px;
+  border: 1px solid #d5dbec;
+}
+.dx-dialog :focus-visible {
+  outline: 2px solid #3457f7;
+  outline-offset: -2px;
+}
+.dx-results {
+  max-height: 36dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 12px 0;
+}
+.dx-results button {
+  justify-content: start;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dx-results button span,
+.dx-dialog kbd {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: #606984;
+}
+.dx-results [aria-current="page"] {
+  background: #e8eeff;
+  color: #153dea;
+  font-weight: 650;
+}
+.dx-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  border-top: 1px solid #e1e6f3;
+  padding-top: 14px;
+  font-size: 14px;
+}
+.dx-actions button,
+.dx-actions a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5f7fb;
+}
+.dx-dialog :is(button, a):hover {
+  background: #e5edff;
+  color: #1035cf;
+}
+.dx-dialog footer {
+  margin: 14px 0 0;
+  color: #636b80;
+  font-size: 12px;
+  text-align: center;
+}
+.dx-audience :is(.lang-switch, .dx-menu, .slide-number, .progress) {
+  display: none !important;
+}
+.reveal .slides :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+.reveal .slides :is(p, li) {
+  text-wrap: pretty;
+}
+.reveal .slides a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .dx-dialog {
+    padding: 14px;
+  }
+  .dx-actions {
+    font-size: 13px;
+  }
+  .dx-actions button,
+  .dx-actions a {
+    padding: 10px 8px;
+  }
+  .dx-dialog kbd {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal *,
+  .reveal *:before,
+  .reveal *:after,
+  .dx-menu {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .dx-menu,
+  .dx-dialog,
+  .lang-switch {
+    display: none !important;
+  }
+}
+
+/* Layout utilities on a slide refer to its authored canvas, even on phones. */
+.reveal .slides .md\:grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reveal .slides :is(.md\:grid-cols-3, .xl\:grid-cols-3) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reveal .slides .md\:flex-row {
+  flex-direction: row;
+}
+.reveal .slides pre.code-block code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reveal .slides pre code.python[data-line-numbers] {
+  font-size: 16px;
+  line-height: 1.18;
+  padding: 10px 16px;
+  max-height: none;
+}
+.reveal .slides .hljs-ln td {
+  line-height: inherit;
+  padding-block: 0;
+  border: 0;
+}
+.reveal .slides .hljs-ln-numbers {
+  opacity: 0.65;
+  padding-right: 15px;
+}
+.reveal
+  .slides
+  :is(
+    .eyebrow,
+    .source-bar,
+    .source-note,
+    .media-caption,
+    .stack-label,
+    .footnote,
+    .scene-sub
+  ) {
+  font-size: max(15px, 0.5em);
+}
+.reveal-scroll
+  > :is(
+    .deck-logo,
+    .deck-brand,
+    .nordic-logo,
+    .brand,
+    .brand-watermark,
+    .slide-meta,
+    .lang-switch,
+    .language-switch,
+    nav,
+    .fixed
+  ),
+.dx-audience > :is(nav, .language-switch, .fixed) {
+  display: none !important;
+}
+.reveal-scroll .scroll-page {
+  box-shadow: 0 1px 0 #8894aa55;
+}
+.reveal-scroll .dx-menu {
+  opacity: 0.84;
+}
+@media (max-width: 980px) {
+  body
+    > :is(
+      .deck-logo,
+      .deck-brand,
+      .nordic-logo,
+      .brand,
+      .brand-watermark,
+      .slide-meta,
+      .lang-switch,
+      .language-switch,
+      nav,
+      .fixed
+    ) {
+    display: none !important;
+  }
+  button.dx-menu {
+    left: 8px;
+    bottom: 8px;
+    width: 36px;
+    height: 36px;
+  }
+}

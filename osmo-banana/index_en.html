@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Osmo Banana: I Built a Small Mac Screen Recorder</title>
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="../assets/reveal/reset.css">
+  <link rel="stylesheet" href="../assets/reveal/reveal.css">
+  <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
   <link rel="icon" href="data:,">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -382,22 +382,8 @@
     .ok { color: #82e8a5; }
     .dim { color: #8792a8; }
 
-    @media (max-width: 900px) {
-      .reveal h1 { font-size: 48px; }
-      .reveal h2 { font-size: 38px; }
-      .slide { min-height: 620px; }
-      .split,
-      .split-left-wide,
-      .pricing-grid,
-      .number-row,
-      .tiles,
-      .flow { grid-template-columns: 1fr; }
-      .step::after { display: none; }
-      .stage { display: none; }
-      .feature { grid-template-columns: 48px 1fr; }
-      .tag { display: none; }
-    }
   </style>
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
   <div class="deck-logo">
@@ -603,9 +589,12 @@ demo.osmoproj       duration=12:08   status=ready
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+  <script src="../assets/reveal/reveal.js"></script>
+  <script src="../assets/reveal/plugin/notes.js"></script>
+  <script src="../assets/reveal/plugin/zoom.js"></script>
+  <script src="../assets/deck.js"></script>
   <script>
-    Reveal.initialize({
+    DifyDeck.start({
       hash: true,
       width: 1440,
       height: 810,

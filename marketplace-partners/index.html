@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dify Marketplace · 技术伙伴合作方案</title>
 <link rel="icon" href="../assets/logo.svg">
-<link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reset.css">
-<link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reveal.css">
+<link rel="stylesheet" href="../assets/reveal/reset.css">
+<link rel="stylesheet" href="../assets/reveal/reveal.css">
 <link rel="stylesheet" href="deck.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
 <nav aria-label="语言"><a href="index.html" lang="zh-CN" aria-current="page">中文</a><span>/</span><a href="index_en.html" lang="en">EN</a></nav>
@@ -61,17 +62,12 @@
   <aside class="notes">在 Marketplace 的 Partners 区域进入 Become a Partner。双方核对质量、安全与维护条件，再商定交付物、资源和复盘日期。</aside>
 </section>
 </div></div>
-<script src="../agent-plugin-governance/assets/reveal/reveal.js"></script>
-<script src="../agent-plugin-governance/assets/reveal/plugin/notes/notes.js"></script>
+<script src="../assets/reveal/reveal.js"></script>
+<script src="../assets/reveal/plugin/notes.js"></script>
+<script src="../assets/reveal/plugin/zoom.js"></script>
+<script src="../assets/deck.js"></script>
 <script>
-  function syncLanguageLinks() {
-    document.querySelectorAll('nav a').forEach(link => {
-      link.hash = '/' + Reveal.getIndices().h;
-    });
-  }
-  Reveal.on('ready', syncLanguageLinks);
-  Reveal.on('slidechanged', syncLanguageLinks);
-  Reveal.initialize({ width: 1600, height: 900, margin: 0, center: false, hash: true, transition: 'fade', slideNumber: 'c/t', controls: true, progress: false, plugins: [RevealNotes] });
+  DifyDeck.start({ width: 1600, height: 900, margin: 0, center: false, hash: true, transition: 'fade', slideNumber: 'c/t', controls: true, progress: false, plugins: [RevealNotes] });
 </script>
 </body>
 </html>

@@ -23,7 +23,7 @@ A 17-slide review of Dify plugin governance from May to November 2026, written f
 - `source-map.md`: per-slide sources, counting rules and evidence boundaries.
 - `research.md`: outside evidence with links and quotes: how other ecosystems signal trust, the n8n comparison, review load, buyer concerns, business systems in Japan, and the DeepSeek Harness ecosystem.
 - `qa/contact-sheet-en.png`, `qa/contact-sheet-zh.png`: 4 × 4 visual review sheets.
-- Reveal.js is reused from `../agent-plugin-governance/assets/reveal/`.
+- Reveal.js is reused from `../assets/reveal/`.
 
 ## Evidence boundaries
 

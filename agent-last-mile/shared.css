@@ -402,19 +402,3 @@ body {
 
 .blue-slide .quote .q { color: #fff; }
 .blue-slide .quote .source { color: rgba(255,255,255,.7); }
-
-@media (max-width: 900px) {
-  .reveal h1 { font-size: 48px; }
-  .reveal h2 { font-size: 38px; }
-  .slide { min-height: 620px; }
-  .split,
-  .split-left-wide,
-  .tiles,
-  .number-row,
-  .risk-grid,
-  .flow,
-  .node-row { grid-template-columns: 1fr; }
-  .connector,
-  .step::after,
-  .stage { display: none; }
-}

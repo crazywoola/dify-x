@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Enterprise Agents: From Plugin Governance to Production Collaboration — Dify</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/reveal/reset.css">
-  <link rel="stylesheet" href="assets/reveal/reveal.css">
+  <link rel="stylesheet" href="../assets/reveal/reset.css">
+  <link rel="stylesheet" href="../assets/reveal/reveal.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20260730-thanks-logos">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
   <div class="deck-logo">
@@ -240,9 +241,11 @@
 
   </div></div>
 
-  <script type="module">
-    import Reveal from './assets/reveal/reveal.esm.js';
-    import RevealNotes from './assets/reveal/plugin/notes/notes.esm.js';
+  <script src="../assets/reveal/reveal.js"></script>
+  <script src="../assets/reveal/plugin/notes.js"></script>
+  <script src="../assets/reveal/plugin/zoom.js"></script>
+  <script src="../assets/deck.js"></script>
+  <script>
     const slidesRoot = document.querySelector('.reveal .slides');
     const authoredSlides = Array.from(slidesRoot.children);
     const narrativeOrder = [0, 1, 2, 3, 4, 6, 7, 8, 9, 5, 11, 10, 13, 14, 15, 16, 17, 18, 19, 20, 24, 21, 22, 23, 25, 12, 26, 27, 28];
@@ -268,8 +271,7 @@
       heading.insertAdjacentElement('afterend', thesis);
       section.classList.add('has-slide-thesis');
     });
-    window.Reveal = Reveal;
-    Reveal.initialize({ hash: true, width: 1920, height: 1080, margin: 0, minScale: 0.2, maxScale: 1.5, controls: true, progress: true, slideNumber: 'c/t', transition: 'fade', backgroundTransition: 'fade', plugins: [RevealNotes] });
+    DifyDeck.start({ hash: true, width: 1920, height: 1080, margin: 0, minScale: 0.2, maxScale: 1.5, controls: true, progress: true, slideNumber: 'c/t', transition: 'fade', backgroundTransition: 'fade', plugins: [RevealNotes] });
     const syncChrome = (event) => {
       const slide = event.currentSlide || Reveal.getCurrentSlide();
       document.body.classList.toggle('chrome-light', Boolean(slide?.matches('.dark-slide, .bg-photo')));

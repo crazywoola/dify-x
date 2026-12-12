@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agent Systems SG</title>
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css" id="theme">
+  <link rel="stylesheet" href="../assets/reveal/reset.css">
+  <link rel="stylesheet" href="../assets/reveal/reveal.css">
+  <link rel="stylesheet" href="../assets/reveal/theme/black.css" id="theme">
 
   <style>
     html,
@@ -37,7 +37,7 @@
     }
 
     .reveal .slide-background-content {
-      background-size: cover !important;
+      background-size: contain !important;
       background-position: center center !important;
       background-repeat: no-repeat !important;
     }
@@ -54,6 +54,7 @@
       border: 0;
     }
   </style>
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
   <div class="reveal">
@@ -433,8 +434,10 @@
     ];
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
+  <script src="../assets/reveal/reveal.js"></script>
+  <script src="../assets/reveal/plugin/notes.js"></script>
+  <script src="../assets/reveal/plugin/zoom.js"></script>
+  <script src="../assets/deck.js"></script>
   <script src="./scripts/format-speaker-notes.js"></script>
   <script>
     const slidesRoot = document.getElementById("slides");
@@ -442,7 +445,7 @@
     for (const slide of slideData) {
       const section = document.createElement("section");
       section.setAttribute("data-background-image", slide.image);
-      section.setAttribute("data-background-size", "cover");
+      section.setAttribute("data-background-size", "contain");
       section.setAttribute("data-background-position", "center center");
       section.setAttribute("data-background-repeat", "no-repeat");
 
@@ -461,7 +464,7 @@
 
     SpeakerNotesFormatter.enhance();
 
-    Reveal.initialize({
+    DifyDeck.start({
       width: 1920,
       height: 1080,
       margin: 0,

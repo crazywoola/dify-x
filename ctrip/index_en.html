@@ -7,8 +7,8 @@
     <title>Dify Automated Risk Control — Ctrip Edition</title>
 
     <!-- Reveal.js Themes -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,7 +16,7 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Highlight.js -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <link rel="stylesheet" href="../assets/reveal/plugin/highlight/monokai.css">
 
     <!-- Google Fonts -->
     <link
@@ -252,6 +252,7 @@
             background: rgba(0, 51, 255, 0.08);
         }
     </style>
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 
 <body>
@@ -414,7 +415,7 @@
 
                     <div class="grid grid-cols-2 gap-10">
                         <div class="bg-red-50/90 backdrop-blur-sm p-6 rounded-lg relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 text-6xl opacity-10 rotate-12">💩</div>
+                            <div class="absolute right-4 top-4 text-5xl opacity-10 rotate-12" aria-hidden="true">💩</div>
                             <h3 class="text-xl font-bold text-red-700 mb-4">😭 Legacy hard-coding</h3>
                             <pre class="text-xs bg-red-100 text-red-900 border-none p-2 rounded">
 if (ip_count > 100) {
@@ -433,7 +434,7 @@ if (ip_count > 100) {
                         </div>
                         <div
                             class="bg-blue-50/90 backdrop-blur-sm p-6 rounded-lg border border-blue-200 relative overflow-hidden">
-                            <div class="absolute -right-4 -top-4 text-6xl opacity-10 rotate-12">✨</div>
+                            <div class="absolute right-4 top-4 text-5xl opacity-10 rotate-12" aria-hidden="true">✨</div>
                             <h3 class="text-xl font-bold text-blue-700 mb-4">😎 Dify workflow</h3>
                             <div class="flex flex-col gap-2">
                                 <div class="bg-white p-2 rounded shadow text-sm border-l-4 border-blue-400">
@@ -723,7 +724,7 @@ TASK:
                     <h3 class="text-left">Node 3: Python judge</h3>
                     <div class="text-left text-sm mb-2">All signals land here; Python plays judge.</div>
 
-                    <pre><code class="python" data-trim data-noescape>
+                    <pre><code class="python" data-trim data-noescape data-line-numbers>
 def main(llm_risk, ip_type, history_count):
     score = 0
     reasons = []
@@ -1184,15 +1185,18 @@ Reason: Long-distance high-resale item; request manual review.
     </div>
 
     <!-- Reveal.js Init Script -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script>
-        hljs.highlightAll();
-        Reveal.initialize({
+        DifyDeck.start({
+            plugins: [RevealHighlight],
             controls: true,
             progress: true,
             center: true,
-            hash: false,
+            hash: true,
             history: false,
             transition: 'slide',
         });

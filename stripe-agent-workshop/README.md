@@ -45,7 +45,7 @@ Most enterprise-agent projects start with model capability. This session starts 
 - `qa/contact-sheet-en.png`：22 页完整展开后的 4 × 6 视觉巡检图。
 - `qa/contact-sheet-zh.png`：中文版 22 页完整展开后的 4 × 6 视觉巡检图。
 - `starter/stripe-billing/`：保留的 Stripe Sandbox skill，不参与本次通用 Workflow 静态推演。
-- Reveal.js 资源复用 `../agent-plugin-governance/assets/reveal/`（`reset.css` / `reveal.css` / `reveal.js` / `plugin/notes/notes.js`），不在本目录重复打包。
+- Reveal.js 资源复用 `../assets/reveal/`（`reset.css` / `reveal.css` / `reveal.js` / `plugin/notes.js`），不在本目录重复打包。
 
 ## 演示与证据边界
 

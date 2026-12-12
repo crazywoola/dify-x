@@ -21,9 +21,23 @@ Browse talks, case studies, workshops and field notes on building AI application
 
 Select a card to open a deck, or use the eye button to preview it in place. Use the bookmark button to save a talk and **Saved** to filter the library. Bookmarks and the grid or list preference stay in this browser.
 
+## 放映与阅读 · Present and read
+
+每份演示左下角的目录按钮可以搜索正文、跳转页码、复制当前页链接或切换阅读模式。手机默认连续滚动，点目录中的「逐页放映」可以恢复单页浏览。只有中英文使用相同页面标识的演示会在切换语言时保留位置。
+
+| Key | 中文 | English |
+| --- | --- | --- |
+| M or Ctrl/⌘ K | 打开目录，搜索正文或输入页码 | Find a slide by text or number |
+| O, then Enter | 浏览缩略图并打开选中页 | Open the overview and confirm a slide |
+| S | 打开演讲者视图，查看已有备注 | Open speaker view with available notes |
+| A | 进入或退出观众模式 | Toggle audience view with speaker-only controls |
+| Alt + click | 放大局部 | Zoom into a detail |
+
+Use [scroll view](https://crazywoola.github.io/dify-x/marketplace-partners/index_en.html?view=scroll#/workflow) for continuous reading. The menu can switch back to slides at the current position. Append `?print-pdf` to a deck URL for Reveal's printable layout. On tablets without a keyboard, use browser Back to leave audience mode.
+
 ## 本地预览 · Local preview
 
-Run from the repository root and open <http://localhost:3000/>. The homepage needs no build step. Some presentations load Reveal.js or fonts from a CDN.
+Run from the repository root and open <http://localhost:3000/>. The homepage needs no build step. All presentations share [Reveal.js 6.0.2](assets/reveal/) and the [player](assets/deck.js). Some decks still fetch fonts, Tailwind, MathJax or other resources from a CDN.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1
@@ -31,9 +45,13 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 Use `?lang=zh` or `?lang=en` to override the saved language. On a first visit, the library uses Chinese for a Chinese browser locale and English otherwise. Press `/` to search, `1` or `2` to change views, and `?` for all shortcuts.
 
+### 回归检查 · Regression check
+
+Run `python3 tests/slides.py` with Playwright for Python and Chromium installed. The test starts a local server, visits each slide at 1440 × 810, checks navigation and text bounds, then switches to a phone viewport and tests the slide navigator.
+
 ## 添加演示 · Add a presentation
 
-1. Create a folder with `index.html` (Chinese) and `index_en.html` (English). Keep shared files in place, including the [vendored Reveal.js runtime](agent-plugin-governance/assets/reveal/).
+1. Create a folder with `index.html` (Chinese) and `index_en.html` (English). Keep shared files in place, including the [vendored Reveal.js runtime](assets/reveal/).
 2. Add one entry to [assets/decks.js](assets/decks.js). The ID matches the folder name. For an English-only deck, use `index.html` and set `englishOnly: true`.
 3. Add a matching SVG group in [covers.svg](assets/library/covers.svg) using the folder name as its ID. The illustrations share a 400 × 240 view box.
 4. Check the category, search results and destination links in both languages. See the [deck authoring guide](.agents/skills/new-slide-deck/SKILL.md) for templates.

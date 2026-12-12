@@ -24,7 +24,7 @@ tailwind.config = {
 // Initialize Reveal.js when DOM is ready
 document.addEventListener('DOMContentLoaded', function () {
   // Initialize Reveal
-  Reveal.initialize({
+  DifyDeck.start({
     // Display
     width: 1920,
     height: 1080,
@@ -53,7 +53,8 @@ document.addEventListener('DOMContentLoaded', function () {
     navigationMode: 'default',
 
     // Plugins
-    plugins: [RevealHighlight, RevealMath, RevealNotes],
+    plugins: [RevealHighlight, RevealMath.MathJax4, RevealNotes],
+    mathjax4: { mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js' },
   });
 
   // Add keyboard shortcut hints

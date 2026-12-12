@@ -1,0 +1,131 @@
+/* Keep the walkthrough and comparison tables together on a 960 × 700 canvas. */
+.reveal .slides section[data-practice] {
+  font-size: 18px;
+  text-align: left;
+  line-height: 1.35;
+}
+.reveal [data-practice] :is(h2, h3, h4, p, pre, ul) {
+  margin: 0 0 6px;
+  line-height: 1.28;
+}
+.reveal [data-practice] h2 {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.reveal [data-practice] h3 {
+  font-size: 22px;
+}
+.reveal [data-practice] h4 {
+  font-size: 18px;
+}
+.reveal [data-practice] .text-white > h2 {
+  color: white;
+}
+.reveal [data-practice] .glass-card {
+  padding: 14px 18px;
+  margin-bottom: 0;
+  color: #18223c;
+}
+.reveal [data-practice] :is(.mt-6, .mt-4, .space-y-6 > div + div) {
+  margin-top: 10px;
+}
+.reveal [data-practice] :is(.grid, .flex) {
+  gap: 12px;
+}
+.reveal [data-practice] :is(.p-3, .p-4, .p-5):not(.glass-card) {
+  padding: 8px 12px;
+}
+.reveal [data-practice] :is(.text-xs, .text-sm) {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.reveal [data-practice] pre {
+  width: auto;
+  font-size: 14px;
+  box-shadow: none;
+  white-space: pre-wrap;
+}
+.reveal [data-practice] p:last-child {
+  margin-bottom: 0;
+}
+.reveal [data-practice="signals"] > .glass-card {
+  margin: 10px 0;
+  padding: 10px 16px;
+}
+.reveal [data-practice="signals"] > .glass-card > div {
+  padding: 0;
+  background: transparent;
+}
+.reveal [data-practice="signals"] ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  list-style: none;
+}
+.reveal [data-practice="signals"] .space-y-2 > div {
+  margin-top: 3px;
+  padding-block: 3px;
+}
+.reveal [data-practice="signals"] .space-y-2 p {
+  display: inline;
+  margin: 0 7px;
+  font-size: 15px;
+}
+.reveal [data-practice="release"] > .glass-card {
+  display: inline-block;
+  width: 49%;
+  vertical-align: top;
+  margin-top: 14px;
+}
+.reveal [data-practice="lab"] .space-y-6 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+.reveal [data-practice="lab"] .space-y-6 > div {
+  margin: 0;
+  min-width: 0;
+  gap: 7px;
+}
+.reveal [data-practice="lab"] .space-y-6 > div > div:first-child {
+  width: 27px;
+  height: 27px;
+  font-size: 15px;
+}
+.reveal [data-practice="lab"] .space-y-6 > div > div + div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reveal [data-practice="lab"] :is(.p-2, .p-3, pre) {
+  padding: 4px;
+  font-size: 13px;
+  margin: 0;
+}
+.reveal [data-practice="lab"] .space-y-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.reveal [data-practice="lab"] .space-y-6 > div {
+  display: block;
+  position: relative;
+}
+.reveal [data-practice="lab"] .rounded-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.reveal [data-practice="lab"] h4 {
+  padding-left: 34px;
+  min-height: 28px;
+}
+.reveal [data-practice="lab"] .font-mono {
+  white-space: normal;
+}
+.reveal [data-practice="lab"] pre {
+  font-size: 13px;
+  line-height: 1.16;
+}
+.reveal [data-practice="lab"] .bg-green-100 p {
+  display: inline;
+  font-size: 15px;
+}

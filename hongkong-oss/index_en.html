@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dify x Hong Kong OSS Workshop - From Zero to Production</title>
     
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/reset.css">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github.min.css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,7 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
     <div class="lang-switch">
@@ -1557,9 +1558,11 @@ chatbot:
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script>
         // Tailwind config
         window.tailwind = window.tailwind || {};
@@ -1575,7 +1578,7 @@ chatbot:
         };
         
         // Reveal initialization
-        Reveal.initialize({
+        DifyDeck.start({
             hash: true,
             controls: true,
             controlsLayout: 'edges',

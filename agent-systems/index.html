@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>从自主 AI 到生产级 Agent 系统 — Dify</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/reset.css">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github.min.css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
     <div class="lang-switch">
@@ -967,7 +968,7 @@
                         <div class="nordic-grid nordic-grid-2" style="margin-top: 1.5rem; gap: 1rem;">
                             <div class="nordic-card">
                                 <div class="card-heading" style="color: var(--error);">之前 —— 以 Tool 为中心的编排</div>
-                                <pre class="code-block" style="margin-top: 0.75rem;"><code>step1: A = google_search(query="Dify", max_size=30)
+                                <pre class="code-block" style="margin-top: 0.75rem;"><code class="language-plaintext">step1: A = google_search(query="Dify", max_size=30)
 step2: B = summary(query=A)</code></pre>
                                 <div class="chip-list" style="margin-top: 0.75rem;">
                                     <span class="chip">类型转换隐藏</span>
@@ -977,7 +978,7 @@ step2: B = summary(query=A)</code></pre>
                             </div>
                             <div class="nordic-card" style="background: var(--dify-blue-light); border-color: var(--dify-blue-medium);">
                                 <div class="card-heading" style="color: var(--dify-blue);">之后 —— POSIX 式执行</div>
-                                <pre class="code-block" style="margin-top: 0.75rem;"><code>summary --query "$(google_search --query dify --max_size 30)"</code></pre>
+                                <pre class="code-block" style="margin-top: 0.75rem;"><code class="language-bash">summary --query "$(google_search --query dify --max_size 30)"</code></pre>
                                 <div class="chip-list" style="margin-top: 0.75rem;">
                                     <span class="chip">统一字符串接口</span>
                                     <span class="chip">shell 原生组合</span>
@@ -1334,14 +1335,16 @@ step2: B = summary(query=A)</code></pre>
         </div><!-- /slides -->
     </div><!-- /reveal -->
 
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script src="scripts/format-speaker-notes.js"></script>
     <script>
         SpeakerNotesFormatter.enhance();
 
-        Reveal.initialize({
+        DifyDeck.start({
             hash: true,
             slideNumber: 'c/t',
             transition: 'fade',

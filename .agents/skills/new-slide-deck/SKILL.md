@@ -35,7 +35,7 @@ Default to a **bilingual** deck: `index.html` (zh-CN) + `index_en.html` (en) tha
 Newest and most polished. Reference-page aesthetic: 3px Dify Blue top rule, white top bar, hairline rules, single-column editorial grid. Best for lectures, workshops, and product-form talks.
 
 - **CSS**: copy `../enterprise-agent-campus/editorial.css` as your base, plus `../enterprise-agent-campus/editorial-zh.css` for the Chinese page only
-- **Reveal version**: `4.5.0`, vendored at `../agent-plugin-governance/assets/reveal/` (`reset.css`, `reveal.css`, `reveal.js`, `plugin/notes/notes.js`)
+- **Reveal version**: `6.0.2`, vendored at `../assets/reveal/` (`reset.css`, `reveal.css`, `reveal.js`, `plugin/notes.js`)
 - **Fonts**: Inter + Noto Sans SC + JetBrains Mono (Google Fonts)
 - **Canvas**: 1920 × 1080, `margin: 0.04`
 - **Structure**: `<div class="deck-brand">` for the top bar, `<div class="lang-switch">` for CN/EN, then `<div class="reveal"><div class="slides">`
@@ -48,7 +48,7 @@ Newest and most polished. Reference-page aesthetic: 3px Dify Blue top rule, whit
 Clean, grid-based, Dify Blue on white. Best for technical deep-dives.
 
 - **CSS**: reference `../agent-systems/styles.css`
-- **Reveal version**: `4.5.0` from CDN
+- **Reveal version**: `6.0.2` in `../assets/reveal/`
 - **Fonts**: Inter + Noto Sans SC + JetBrains Mono (Google Fonts)
 - **Icons**: RemixIcon `remixicon@3.5.0`
 - **Extra**: Tailwind CDN for utility classes
@@ -61,7 +61,7 @@ Clean, grid-based, Dify Blue on white. Best for technical deep-dives.
 Three switchable sub-themes (Swiss / Atelier / Ukiyo) via keyboard `1` / `2` / `3`.
 
 - **CSS**: `../milvus/styles/dify-theme.css` + `../milvus/styles/base.css` + `../milvus/styles/theme-swiss.css` (default)
-- **Reveal version**: `5`
+- **Reveal version**: `6.0.2`
 - **Fonts**: Söhne (fallback: Inter) + Noto Sans SC
 - **`width × height`**: `1920 × 1080`
 - **Classes available**: `.grid-2`, `.callout`, `.pill`, `.scribble`, `.emph`, `mark`, `.hl`, `.centered`, `section.card`, `section.accent`
@@ -75,14 +75,14 @@ Three switchable sub-themes (Swiss / Atelier / Ukiyo) via keyboard `1` / `2` / `
 Bold, comic-strip aesthetics. Best for high-energy keynote-style talks.
 
 - **CSS**: `../aispeech/styles/nordic.css` + `../aispeech/styles/popart.css`
-- **Reveal version**: `4.5.0`
+- **Reveal version**: `6.0.2`
 - **Palette**: `--pop-yellow #FFE900`, `--pop-red #FF3333`, `--pop-cyan #00FFFF`, `--pop-blue #3366FF`
 - **Hard shadows**: `8px 8px 0 #000` — zero border-radius
 - **Icons**: Font Awesome `@6.5.2`
 
 ### Bundled runtime
 
-`agent-plugin-governance/assets/reveal/` holds a vendored reveal.js **4.5.0**. Reuse it via `../agent-plugin-governance/assets/reveal/...` rather than adding another copy. Only `ctrip/`, `dentsply/`, `paypal/`, and `milvus/` use CDN 5.x; everything else uses 4.5.0.
+Use the shared 6.0.2 runtime and DifyDeck.start helper in the following templates. Keep the shared CSS after deck-specific styles.
 
 ---
 
@@ -95,16 +95,17 @@ Bold, comic-strip aesthetics. Best for high-energy keynote-style talks.
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{ZH_TITLE} — {PILL_LABEL}</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reset.css">
-  <link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reveal.css">
+  <link rel="stylesheet" href="../assets/reveal/reset.css">
+  <link rel="stylesheet" href="../assets/reveal/reveal.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../enterprise-agent-campus/editorial.css?v=1">
   <link rel="stylesheet" href="../enterprise-agent-campus/editorial-zh.css?v=1">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
   <div class="deck-brand"><img src="../assets/logo.svg" alt="Dify"><span>{PILL_LABEL} · {SHORT_TITLE}</span></div>
@@ -139,10 +140,12 @@ Bold, comic-strip aesthetics. Best for high-energy keynote-style talks.
 
   </div></div>
 
-  <script src="../agent-plugin-governance/assets/reveal/reveal.js"></script>
-  <script src="../agent-plugin-governance/assets/reveal/plugin/notes/notes.js"></script>
+  <script src="../assets/reveal/reveal.js"></script>
+  <script src="../assets/reveal/plugin/notes.js"></script>
+  <script src="../assets/reveal/plugin/zoom.js"></script>
+  <script src="../assets/deck.js"></script>
   <script>
-    Reveal.initialize({
+    DifyDeck.start({
       hash: true,
       width: 1920,
       height: 1080,
@@ -165,11 +168,11 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{ZH_TITLE} — Dify</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/reset.css">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github.min.css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,6 +180,7 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../agent-systems/styles.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
     <div class="lang-switch">
@@ -210,11 +214,13 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
 
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script>
-        Reveal.initialize({
+        DifyDeck.start({
             hash: true,
             transition: 'fade',
             backgroundTransition: 'fade',
@@ -232,13 +238,14 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{ZH_TITLE} — Dify</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/white.css" id="reveal-theme">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="reveal-theme">
     <link rel="stylesheet" href="../milvus/styles/dify-theme.css">
     <link rel="stylesheet" href="../milvus/styles/base.css">
     <link rel="stylesheet" id="theme-variant" href="../milvus/styles/theme-swiss.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
     <div class="lang-switch">
@@ -258,10 +265,12 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
             </section>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
     <script>
-        Reveal.initialize({ hash: true, width: 1920, height: 1080, margin: 0.04, slideNumber: 'c/t', transition: 'fade', plugins: [RevealNotes] });
+        DifyDeck.start({ hash: true, width: 1920, height: 1080, margin: 0.04, slideNumber: 'c/t', transition: 'fade', plugins: [RevealNotes] });
         const themeLink = document.getElementById('theme-variant');
         const setTheme = (n) => { themeLink.href = `../milvus/styles/${n}.css`; };
         window.addEventListener('keydown', (e) => {
@@ -282,14 +291,15 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
 <head>
     <meta charset="utf-8">
     <title>{ZH_TITLE} — Dify</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="../assets/reveal/reset.css">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/plugin/highlight/monokai.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../aispeech/styles/nordic.css">
     <link rel="stylesheet" href="../aispeech/styles/popart.css">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
     <div class="lang-switch">
@@ -310,11 +320,13 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
             </section>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script>
-        Reveal.initialize({ hash: true, transition: 'none', backgroundTransition: 'none', plugins: [RevealNotes, RevealHighlight] });
+        DifyDeck.start({ hash: true, transition: 'none', backgroundTransition: 'none', plugins: [RevealNotes, RevealHighlight] });
     </script>
 </body>
 </html>
@@ -435,7 +447,7 @@ Keep image credits honest: name the photographer and link the Unsplash original.
 |---|---|
 | `assets/logo.svg` | Dify logo (used in all decks) |
 | `agent-systems/styles.css` | Nordic design system (1300+ lines, vars + components) |
-| `agent-plugin-governance/assets/reveal/` | Vendored reveal.js 4.5.0 — reuse instead of re-bundling |
+| `assets/reveal/` | Vendored reveal.js 6.0.2 — reuse instead of re-bundling |
 | `enterprise-agent-campus/editorial.css` | Editorial grid + components (shared EN/CN base) |
 | `enterprise-agent-campus/editorial-zh.css` | Chinese-only line-break, size, and rhythm calibration |
 | `enterprise-agent-campus/assets/` | Localized Unsplash backgrounds, credited in `source-map.md` |

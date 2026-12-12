@@ -7,8 +7,8 @@
     <title>DIFY × Dentsply · 口腔医疗器械行业智能化转型</title>
 
     <!-- Reveal.js Themes -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/theme/white.min.css" id="theme">
+    <link rel="stylesheet" href="../assets/reveal/reveal.css">
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="theme">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -16,7 +16,7 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Highlight.js -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="../assets/reveal/plugin/highlight/monokai.css">
     <!-- AntV Infographic -->
     <script src="https://unpkg.com/@antv/infographic@latest/dist/infographic.min.js"></script>
 
@@ -336,33 +336,8 @@
         .reveal section.present .stagger > *:nth-child(5) { animation-delay: 0.3s; }
         .reveal section.present .stagger > *:nth-child(6) { animation-delay: 0.36s; }
 
-        @media (max-width: 1024px) {
-            .split-layout {
-                grid-template-columns: 1fr;
-                gap: 24px;
-            }
-
-            .grid-cols-2,
-            .grid-cols-3,
-            .grid-cols-4,
-            .community-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .brand-watermark img {
-                height: 24px;
-            }
-
-            .brand-watermark .ds-logo {
-                height: 22px;
-            }
-
-            .infographic-stage {
-                height: 50vh;
-                min-height: 260px;
-            }
-        }
     </style>
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 
 <body>
@@ -1214,11 +1189,12 @@ text = "Patient [NAME] (DOB: [DATE])..."</code></pre>
     </div>
 
     <!-- Reveal.js Init Script -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.0.4/reveal.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
+    <script src="../assets/reveal/plugin/highlight.js"></script>
     <script>
-        hljs.highlightAll();
 
         const infographicSyntax = {
             'ai-challenges': [
@@ -1317,7 +1293,7 @@ text = "Patient [NAME] (DOB: [DATE])..."</code></pre>
             });
         };
 
-        Reveal.initialize({
+        DifyDeck.start({
             controls: true,
             progress: true,
             center: true,
@@ -1327,7 +1303,7 @@ text = "Patient [NAME] (DOB: [DATE])..."</code></pre>
             backgroundTransition: 'fade',
             slideNumber: 'c/t',
             navigationMode: 'default', // Allow 2D navigation
-            plugins: [ RevealNotes ],
+            plugins: [ RevealNotes, RevealHighlight ],
         });
 
         Reveal.on('ready', scheduleInfographicRender);

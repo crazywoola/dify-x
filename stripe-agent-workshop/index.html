@@ -2,17 +2,18 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#081335">
   <title>从场景到系统：设计真正跑得起来的企业 Agent — Dify × 复旦大学</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reset.css">
-  <link rel="stylesheet" href="../agent-plugin-governance/assets/reveal/reveal.css">
+  <link rel="stylesheet" href="../assets/reveal/reset.css">
+  <link rel="stylesheet" href="../assets/reveal/reveal.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="editorial-en.css?v=20260827-scenario-system3">
   <link rel="stylesheet" href="editorial-zh.css?v=20260827-zh1">
+  <link rel="stylesheet" href="../assets/deck.css">
 </head>
 <body>
   <div class="deck-brand"><img src="../assets/logo.svg" alt="Dify"><span>Dify × 复旦大学 · 从场景到系统</span></div>
@@ -241,11 +242,13 @@
     </section>
 
   </div></div>
-  <script src="../agent-plugin-governance/assets/reveal/reveal.js"></script>
-  <script src="../agent-plugin-governance/assets/reveal/plugin/notes/notes.js"></script>
+  <script src="../assets/reveal/reveal.js"></script>
+  <script src="../assets/reveal/plugin/notes.js"></script>
+  <script src="../assets/reveal/plugin/zoom.js"></script>
+  <script src="../assets/deck.js"></script>
   <script>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    Reveal.initialize({hash:true,width:1920,height:1080,margin:0,minScale:0.2,maxScale:1.5,center:false,controls:true,controlsTutorial:false,progress:true,slideNumber:'c/t',navigationMode:'linear',transition:reduceMotion?'none':'fade',transitionSpeed:'fast',backgroundTransition:reduceMotion?'none':'fade',pdfSeparateFragments:false,plugins:[RevealNotes]});
+    DifyDeck.start({hash:true,width:1920,height:1080,margin:0,minScale:0.2,maxScale:1.5,center:false,controls:true,controlsTutorial:false,progress:true,slideNumber:'c/t',navigationMode:'linear',transition:reduceMotion?'none':'fade',transitionSpeed:'fast',backgroundTransition:reduceMotion?'none':'fade',pdfSeparateFragments:false,plugins:[RevealNotes]});
   </script>
 </body>
 </html>

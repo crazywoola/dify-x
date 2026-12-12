@@ -802,27 +802,6 @@ body {
 }
 
 /* Responsive */
-@media (max-width: 768px) {
-    .nordic-grid-2,
-    .nordic-grid-3,
-    .nordic-grid-4,
-    .nordic-comparison,
-    .nordic-features {
-        grid-template-columns: 1fr;
-    }
-    
-    .nordic-flow {
-        flex-direction: column;
-    }
-    
-    .nordic-flow-step::after {
-        content: '↓';
-        right: 50%;
-        top: auto;
-        bottom: -25px;
-        transform: translateX(50%);
-    }
-}
 
 /* Reveal Controls - Nordic Style */
 .reveal .controls {
@@ -844,10 +823,3 @@ body {
     background: transparent;
     font-size: 0.75rem;
 }
-
-
-
-
-
-
-

@@ -734,18 +734,3 @@ section[data-background-color="#0033ff"] {
     radial-gradient(var(--pop-white) 20%, transparent 20%);
   background-size: 40px 40px;
 }
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .grid-2, .grid-3, .grid-4, .community-grid { grid-template-columns: 1fr; }
-  .card { padding: 10px; width: 100vw; }
-  .reveal h1 { font-size: 2.5em; }
-  .tension-grid { grid-template-columns: 1fr; }
-  .platform-grid { grid-template-columns: 1fr; }
-  .stats-row { grid-template-columns: 1fr; }
-  .value-board { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 720px) {
-  .value-board { grid-template-columns: 1fr; }
-}

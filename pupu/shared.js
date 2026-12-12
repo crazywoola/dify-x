@@ -21,7 +21,7 @@ window.tailwind.config = {
 // Reveal initialization helper
 function initReveal() {
     if (!window.Reveal) return;
-    Reveal.initialize({
+    DifyDeck.start({
         hash: true,
         controls: true,
         controlsLayout: 'edges',

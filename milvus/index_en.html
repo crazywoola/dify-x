@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>The Evolution of RAG: From State to Memory — Dify × Milvus</title>
     <!-- Reveal.js core CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/white.css" id="reveal-theme" />
+    <link rel="stylesheet" href="../assets/reveal/reveal.css" />
+    <link rel="stylesheet" href="../assets/reveal/theme/white.css" id="reveal-theme" />
     <!-- Theme variables -->
     <link rel="stylesheet" href="styles/dify-theme.css" />
     <!-- Custom base + theme variants -->
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" id="theme-variant" href="styles/theme-swiss.css" />
+    <link rel="stylesheet" href="../assets/deck.css">
   </head>
   <body>
     <div class="lang-switch">
@@ -391,10 +392,12 @@
     </div>
 
     <!-- Reveal.js -->
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+    <script src="../assets/reveal/reveal.js"></script>
+    <script src="../assets/reveal/plugin/notes.js"></script>
+    <script src="../assets/reveal/plugin/zoom.js"></script>
+    <script src="../assets/deck.js"></script>
     <script>
-      Reveal.initialize({
+      DifyDeck.start({
         hash: true,
         width: 1920,
         height: 1080,
