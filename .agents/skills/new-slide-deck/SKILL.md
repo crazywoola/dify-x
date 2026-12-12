@@ -5,7 +5,7 @@ description: Create a new reveal.js slide deck for dify-x and register it on the
 
 # New Slide Deck
 
-Creates a new reveal.js presentation in `/Users/banana/Work/dify-x/` and wires it into the navigation index.
+Creates a new reveal.js presentation in this repository and wires it into the navigation index.
 
 The repository currently holds 15 decks. Always re-read the directory listing before writing — new decks land frequently and the inventory in `README.md` may lag by a commit or two.
 
@@ -20,8 +20,8 @@ Ask (or infer from context) before writing any files:
 | `DECK_DIR` | `acme` (lowercase, kebab-case) |
 | `PILL_LABEL` | `Dify × Acme` |
 | `THEME` | `editorial` · `nordic` · `milvus` · `popart` _(see §Themes)_ |
-| ZH title + one-line description | `tZh` / `dZh` on the `index.html` card |
-| EN title + one-line description | `tEn` / `dEn` on the `index.html` card |
+| ZH title + one-line description | `titleZh` / `summaryZh` on the `index.html` card |
+| EN title + one-line description | `titleEn` / `summaryEn` on the `index.html` card |
 | Slide content outline | titles, bullets, speaker notes per slide |
 
 Default to a **bilingual** deck: `index.html` (zh-CN) + `index_en.html` (en) that share slide order, `data-slide-id`s, timing, and speaker notes.
@@ -383,25 +383,21 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
 
 ## Step 5 — Register on the index page
 
-The root `index.html` is a **single bilingual page** (EN / 中文) with JS i18n. There is no `index_en.html` / `index_zh.html` anymore — the deck list lives in the `DECKS` array near the top of the inline `<script>` in `index.html`.
-
-Append a new entry as the **last** element of `DECKS`, keeping `n` contiguous (`00`…`{N-1}`) and one entry per deck:
+Add one object to the array in `assets/decks.js`. Use the folder name for `id` and choose a category from `platform`, `customer`, `workshop` or `notes`.
 
 ```js
-      { n: '15', f: 'customer',
-        hrefEn: '{DECK_DIR}/index_en.html', hrefZh: '{DECK_DIR}/index.html',
-        labelEn: '{EN_LABEL}', labelZh: '{ZH_LABEL}',
-        tEn: '{EN_TITLE}', tZh: '{ZH_TITLE}',
-        dEn: '{EN_DESCRIPTION}', dZh: '{ZH_DESCRIPTION}' }
+{
+  id: "acme",
+  category: "customer",
+  label: "Acme",
+  titleZh: "工单分类",
+  summaryZh: "用 Dify 将客户请求分派给相应团队。",
+  titleEn: "Ticket classification",
+  summaryEn: "Route customer requests to the right team with Dify."
+}
 ```
 
-Rules:
-
-1. `f` is the filter bucket: `platform` (Dify 平台向) · `customer` (Dify × 客户) · `workshop` (培训/工作坊) · `notes` (独立项目/笔记).
-2. `hrefEn` / `hrefZh` point at the deck's English / Chinese page. English-only decks (like `agent-systems-sg`) set both to the same URL.
-3. English-only decks still ship both text fields — write the Chinese copy as the English title if no translation exists.
-4. The card counter, filter chip counts, and hero number are computed from `DECKS.length` — no manual counter to update.
-5. **`README.md`** — add the deck to both `Repo map` and `Decks`.
+For English-only decks, use `index.html` and set `englishOnly: true`. Keep both translations of the catalog text.
 
 ---
 
@@ -423,11 +419,10 @@ Keep image credits honest: name the photographer and link the Unsplash original.
 ## Step 7 — Verify
 
 - New directory exists with both `index.html` and `index_en.html`.
-- `index.html` contains the new entry in the `DECKS` array for both languages, and `n` runs `00`…`{N-1}` with no gaps.
-- The filter chip count for the chosen bucket increments by one, and the hero/index counters equal `DECKS.length`.
+- Verify the new card appears in the correct category and both languages link to existing pages.
+- Search for the new deck by its label and check the result count.
 - Every local `href` / `src` in the new deck resolves — reveal runtime, logos, and background images.
 - `data-slide-id`s match one-to-one between the two languages, in the same order.
-- `README.md` lists the deck in both `Repo map` and `Decks`.
 - Remind the user to open `index.html` in a browser to check rendering in both languages.
 
 ---
