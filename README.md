@@ -15,6 +15,12 @@ Browse talks, case studies, workshops and field notes on building AI application
 | Production | [生产级 Agent 系统](agent-systems/index.html) | [Agent systems in production](agent-systems/index_en.html) |
 | Risk | [跨境支付风控](paypal/index.html) | [Payment risk](paypal/index_en.html) |
 
+## 浏览和收藏 · Browse and save
+
+点击卡片打开演示，或用眼睛图标在当前页预览。书签、视图偏好和语言保存在当前浏览器。
+
+Select a card to open a deck, or use the eye button to preview it in place. Use the bookmark button to save a talk and **Saved** to filter the library. Bookmarks and the grid or list preference stay in this browser.
+
 ## 本地预览 · Local preview
 
 Run from the repository root and open <http://localhost:3000/>. The homepage needs no build step. Some presentations load Reveal.js or fonts from a CDN.
@@ -29,6 +35,7 @@ Use `?lang=zh` or `?lang=en` to override the saved language. On a first visit, t
 
 1. Create a folder with `index.html` (Chinese) and `index_en.html` (English). Keep shared files in place, including the [vendored Reveal.js runtime](agent-plugin-governance/assets/reveal/).
 2. Add one entry to [assets/decks.js](assets/decks.js). The ID matches the folder name. For an English-only deck, use `index.html` and set `englishOnly: true`.
-3. Check the category, search results and destination links in both languages. See the [deck authoring guide](.agents/skills/new-slide-deck/SKILL.md) for templates.
+3. Add a matching SVG group in [covers.svg](assets/library/covers.svg) using the folder name as its ID. The illustrations share a 400 × 240 view box.
+4. Check the category, search results and destination links in both languages. See the [deck authoring guide](.agents/skills/new-slide-deck/SKILL.md) for templates.
 
 The homepage uses [index.html](index.html), [home.css](assets/home.css) and [home.js](assets/home.js). The [legal workflow sample](legalai/demo/) is a standalone import, outside the presentation catalog.

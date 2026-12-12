@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+ <defs>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle fill="#182042" cx="2" cy="2" r="1" stroke="none"/></pattern>
+  <g id="spark" fill="white"><path d="M0-15Q1-1 12 0Q1 2 0 15Q-2 2-12 0Q-2-2 0-15Z"/></g>
+  <g id="base">
+    <ellipse cx="204" cy="209" rx="104" ry="9" opacity=".14" fill="#151638" stroke="none"/>
+    <use href="#spark" x="85" y="78"/><use href="#spark" x="316" y="164"/>
+    <path d="M317 99h12m-6 -6v12M93 161h12m-6-6v12"/>
+    <circle cx="284" cy="45" r="3" fill="#fff"/><circle cx="73" cy="145" r="3" fill="#fff"/>
+  </g>
+  <g id="sheet">
+    <path d="M-86-4v13q0 5 7 8l73 33q6 3 12 0l73-33q7-3 7-8V-4Z" fill="currentColor"/>
+    <path d="M-86-4v13q0 5 7 8l73 33q6 3 12 0l73-33q7-3 7-8V-4Z" fill="url(#dots)"/>
+    <path d="M-81-10L-7-43q7-3 14 0l74 33q11 5 0 11L7 34q-7 3-14 0L-81 1q-11-6 0-11Z" fill="white"/>
+  </g>
+  <g id="puzzle" fill="currentColor">
+    <path d="M-46-44h31c-10-41 40-41 30 0h31v31c-40-12-40 39 0 27v31H15c10 41-40 41-30 0h-31V14c-40 12-40-39 0-27Z"/>
+  </g>
+  <g id="robot">
+   <path d="M0-43v-22"/><circle cy="-68" r="8" fill="#ffd459"/>
+   <rect x="-76" y="-17" width="152" height="39" rx="13" fill="currentColor"/>
+   <rect x="-61" y="-44" width="126" height="95" rx="29" fill="currentColor"/>
+   <rect x="-65" y="-49" width="124" height="93" rx="29" fill="#fff"/>
+   <rect x="-51" y="-28" width="96" height="52" rx="22" fill="#191c37"/>
+   <path d="M-22-8v12M16-8v12" stroke="#fff" stroke-width="8"/>
+   <path d="M-9 6q6 6 12 0" stroke="#fff" fill="none"/>
+  </g>
+  <g id="browser">
+    <rect x="-77" y="-55" width="164" height="119" rx="12" fill="#151936"/>
+    <rect x="-84" y="-62" width="164" height="119" rx="12" fill="#fff"/>
+    <path d="M-84-34v-16q0-12 12-12H68q12 0 12 12v16Z" fill="currentColor"/>
+    <path d="M-69-48h1m11 0h1m11 0h1" stroke-width="6"/>
+  </g>
+  <g id="cursor">
+    <path d="M0 0l47 24-21 5-10 21Z" fill="#161a39"/>
+    <path d="M-3-6l47 24-21 5-10 21Z" fill="#ffcf45"/>
+  </g>
+  <g id="shield">
+    <path d="M0-70q35 24 67 25 8 97-67 124-75-27-67-124 32-1 67-25Z" fill="#141934"/>
+    <path d="M-6-76q35 24 67 25 8 97-67 124-75-27-67-124 32-1 67-25Z" fill="white"/>
+    <path d="M-6-57q26 16 51 19 2 70-51 93-53-23-51-93 25-3 51-19Z" fill="currentColor"/>
+  </g>
+  <g id="check"><path d="M-29 0l19 19 38-40" stroke="white" stroke-width="11" fill="none"/></g>
+  <g id="code"><path d="M-26-16l-21 17 21 17m52-34 21 17-21 17M8-22-8 23" stroke-width="7" fill="none"/></g>
+  <g id="lens"><path d="M23 23l42 42" stroke-width="21"/><path d="M23 23l42 42" stroke="currentColor" stroke-width="15"/><circle r="44" fill="#fff"/><circle r="34" fill="#bfeeff"/><path d="M-24-3q1-15 17-21" stroke="#fff" stroke-width="6" fill="none"/></g>
+ </defs>
+ <g id="plugin-governance-review">
+  <use href="#base"/>
+  <use href="#sheet" x="197" y="150"/><use href="#sheet" x="197" y="119"/>
+  <use href="#sheet" x="197" y="88"/>
+  <use href="#puzzle" transform="translate(198 81) matrix(.56 .25 -.56 .25 0 0)" stroke-width="5"/>
+  <g transform="translate(254 156) rotate(-10)"><circle r="30" fill="#ffd252"/><path d="M-13 0l9 9L14-9" stroke-width="6" fill="none"/></g>
+ </g>
+ <g id="agent-systems">
+  <use href="#base"/>
+  <path d="M88 108c-18 75 254 102 219-6" fill="none" stroke-dasharray="5 7"/>
+  <use href="#robot" transform="translate(200 117) rotate(-9) scale(1.12)"/>
+  <g transform="translate(267 68) rotate(9)"><path d="M-35-23h60q10 0 10 10v26q0 10-10 10H-7l-16 13V23h-12q-10 0-10-10v-26q0-10 10-10Z" fill="#ffda54"/><path d="M-21 0h1m14 0h1M9 0h1" stroke-width="7"/></g>
+ </g>
+ <g id="hongkong-oss">
+  <use href="#base"/>
+  <g transform="translate(199 118) rotate(-7)">
+   <use href="#browser"/><use href="#code" y="10"/>
+   <use href="#cursor" x="51" y="34"/>
+   <path d="M-93-65l-14-9m22-1-6-14m-8 36-14-3"/>
+  </g>
+ </g>
+ <g id="milvus">
+  <use href="#base"/>
+  <g transform="translate(184 118) rotate(-8)">
+    <path d="M-62-50v100a62 22 0 0 0 124 0v-100" fill="currentColor"/>
+    <path d="M-62-17a62 22 0 0 0 124 0m-124 32a62 22 0 0 0 124 0" fill="none"/>
+    <ellipse cy="-50" rx="62" ry="22" fill="white"/>
+    <path d="M-43-22v5m0 26v5m0 26v5" stroke="#fff" stroke-width="7"/>
+  </g>
+  <use href="#lens" x="239" y="129"/>
+ </g>
+ <g id="enterprise-agent-campus">
+  <use href="#base"/>
+  <g transform="translate(196 105) rotate(9)">
+   <path d="M-60 0v56q60 42 120 0V0" fill="white"/>
+   <path d="M-97 0L0-45 97 0 0 43Z" fill="currentColor"/>
+   <path d="M0 0l80 15v47" fill="none"/><ellipse rx="9" ry="5" fill="#ffcf45"/>
+   <path d="M80 53l-10 28h20Z" fill="#ffcf45"/>
+  </g>
+ </g>
+ <g id="stripe-agent-workshop">
+  <use href="#base"/>
+  <path d="M145 93v72h110V80h-70" fill="none" stroke-width="4"/>
+  <rect x="110" y="57" width="74" height="56" rx="13" fill="currentColor"/>
+  <path d="M138 74l20 11-20 11Z" fill="#fff"/>
+  <rect x="223" y="130" width="65" height="65" rx="17" fill="white"/>
+  <use href="#cursor" x="255" y="161"/>
+  <circle cx="255" cy="80" r="23" fill="#ffcf45"/>
+ </g>
+ <g id="agent-plugin-governance">
+  <use href="#base"/><use href="#shield" transform="translate(202 123) rotate(7)"/>
+  <use href="#check" x="197" y="119"/>
+ </g>
+ <g id="agent-last-mile">
+  <use href="#base"/>
+  <g transform="translate(205 112) rotate(36)">
+   <path d="M-30 0q-32 13-34 60l34-14m60-46q32 13 34 60L30 46" fill="#ffca46"/>
+   <path d="M-30 46Q-50-40 0-94Q50-40 30 46Z" fill="#fff"/>
+   <path d="M-26-52Q-19-74 0-94Q18-74 26-52Z" fill="currentColor"/>
+   <circle cy="-7" r="20" fill="currentColor"/>
+   <path d="M-18 46q-8 26 18 54 26-28 18-54Z" fill="#ffa945"/>
+  </g>
+ </g>
+ <g id="marketplace-partners">
+  <use href="#base"/>
+  <g transform="translate(200 127) rotate(-8)">
+   <path d="M-65-46H65L80 67H-80Z" fill="#fff"/><path d="M-29-31v-28a29 29 0 0 1 58 0v28" fill="none" stroke-width="6"/>
+   <use href="#puzzle" transform="translate(3 15) scale(.53)" stroke-width="5"/>
+  </g>
+ </g>
+ <g id="amd-x-dify-hackathon">
+  <use href="#base"/>
+  <g transform="translate(201 120) rotate(-12)">
+   <path d="M-36-79V79M-12-79V79M12-79V79M36-79V79M-79-36H79M-79-12H79M-79 12H79M-79 36H79" stroke-width="10"/>
+   <rect x="-61" y="-61" width="122" height="122" rx="14" fill="#fff"/>
+   <rect x="-42" y="-42" width="84" height="84" rx="8" fill="currentColor"/>
+   <path d="M6-33L-21 5H-3L-7 33 22-6H4Z" fill="#ffe36a"/>
+  </g>
+ </g>
+ <g id="paypal">
+  <use href="#base"/>
+  <g transform="translate(192 114) rotate(-13)">
+   <rect x="-83" y="-54" width="166" height="108" rx="14" fill="currentColor"/>
+   <path d="M-83-30H83v20H-83Z" fill="#151936"/><path d="M-62 25h38m16 0h12" stroke="white" stroke-width="7"/>
+  </g>
+  <g transform="translate(255 151) scale(.63)"><use href="#shield"/><use href="#check" x="-6"/></g>
+ </g>
+ <g id="ctrip">
+  <use href="#base"/><use href="#browser" transform="translate(195 119) rotate(6)"/>
+  <path d="M129 141l26-24 26 12 32-27" fill="none" stroke-width="6"/>
+  <use href="#lens" x="227" y="139"/>
+ </g>
+ <g id="dentsply">
+  <use href="#base"/>
+  <path d="M200 58c-67-34-93 22-68 73 9 18 12 68 32 68s15-64 36-64 16 64 36 64 23-50 32-68c25-51-1-107-68-73Z" fill="white"/>
+  <path d="M184 101h32m-16-16v32" stroke="currentColor" stroke-width="14"/>
+  <use href="#spark" transform="translate(264 63) scale(1.5)"/>
+ </g>
+ <g id="aispeech">
+  <use href="#base"/>
+  <path d="M236 136v34l31 21-2-31q40-11 26-57-8-25-43-28" fill="#ffdc60"/>
+  <path d="M146 162l-12 30 48-26q84 6 84-56c0-78-155-78-155 0q0 35 35 52Z" fill="currentColor"/>
+  <path d="M146 104v13m20-26v39m20-54v69m20-52v35m20-28v19" stroke="white" stroke-width="8"/>
+ </g>
+ <g id="pupu">
+  <use href="#base"/><use href="#browser" transform="translate(200 120) rotate(6)"/><use href="#code" x="201" y="131"/>
+  <use href="#puzzle" transform="translate(272 67) rotate(20) scale(.43)" stroke-width="6"/>
+ </g>
+ <g id="agent-systems-sg">
+  <use href="#base"/><use href="#robot" transform="translate(192 119) rotate(10)"/>
+  <circle cx="256" cy="157" r="35" fill="#ffce46"/><path d="M247 145v24m18-24v24" stroke-width="9"/>
+ </g>
+ <g id="osmo-banana">
+  <use href="#base"/>
+  <g transform="translate(199 120) rotate(-8)">
+   <path d="M32 0l58-38v76Z" fill="#ffce46"/><rect x="-85" y="-52" width="132" height="104" rx="22" fill="currentColor"/>
+   <circle cx="-19" r="29" fill="#fff"/><circle cx="-19" r="18" fill="#ff694f"/>
+  </g>
+ </g>
+</svg>

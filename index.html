@@ -3,75 +3,78 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dify X · Talks & Workshops</title>
+    <title>Dify X · Talks &amp; Workshops</title>
     <meta
       name="description"
       content="Explore Dify presentations, workshops and case studies on AI agents, workflows and RAG. Dify 演讲、工作坊与行业案例。"
     />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="assets/home.css" />
     <script defer src="assets/decks.js"></script>
     <script defer src="assets/home.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap bar">
-        <a class="brand" href="./" aria-label="Dify X"
-          ><img src="assets/logo.svg" alt="Dify" />X</a
-        >
-        <button id="lang">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9" />
-            <ellipse cx="12" cy="12" rx="4" ry="9" />
-            <path d="M3 12h18" /></svg
-          ><span>中文</span>
-        </button>
-        <a href="https://github.com/crazywoola/dify-x"
-          >GitHub
-          <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg
-        ></a>
-      </div>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <symbol id="bookmark" viewBox="0 0 24 24">
+        <path d="M5 5q0-2 2-2h10q2 0 2 2v16l-7-4-7 4z" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
+    <header class="wrap bar">
+      <a class="brand" href="./" aria-label="Dify X"
+        ><img src="assets/logo.svg" alt="Dify" />X</a
+      >
+      <button id="saved" aria-pressed="false">
+        <svg><use href="#bookmark" /></svg><span></span><b>0</b>
+      </button>
+      <button id="lang">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" /></svg
+        ><span>中文</span>
+      </button>
+      <a
+        class="dark"
+        aria-label="GitHub"
+        href="https://github.com/crazywoola/dify-x"
+        ><span>GitHub</span><svg><use href="#arrow" /></svg
+      ></a>
     </header>
     <main>
       <section class="hero">
-        <svg
-          id="wave"
-          aria-hidden="true"
-          viewBox="0 0 800 340"
-          preserveAspectRatio="none"
-        ></svg>
-        <div class="wrap">
-          <small>DIFY X &nbsp; / &nbsp; PRESENTATION LIBRARY</small>
-          <h1>Talks &amp; Workshops</h1>
-          <p id="intro"></p>
-        </div>
+        <h1>Talks &amp; Workshops</h1>
+        <p id="intro"></p>
+        <label
+          ><svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" /></svg
+          ><input type="search" /><kbd>/</kbd></label
+        >
       </section>
       <div class="wrap">
         <div class="tools">
           <nav></nav>
-          <div class="actions">
-            <label
-              ><svg viewBox="0 0 24 24">
-                <circle cx="10" cy="10" r="7" />
-                <path d="m15 15 6 6" /></svg
-              ><input type="search" /><kbd>/</kbd></label
-            >
-            <div class="views">
-              <button id="list">
-                <svg viewBox="0 0 24 24">
-                  <path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12" />
-                </svg>
-              </button>
-              <button id="grid">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
-                  />
-                </svg>
-              </button>
-            </div>
+          <div id="status" role="status"></div>
+          <div class="views">
+            <button id="grid">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+              </svg>
+            </button>
+            <button id="list">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div id="status" role="status"></div>
         <div id="results"></div>
         <noscript
           >Enable JavaScript to browse the library. 请启用 JavaScript
@@ -83,10 +86,32 @@
         </footer>
       </div>
     </main>
-    <dialog>
+    <dialog id="keys" aria-labelledby="keysTitle">
       <form method="dialog"><button aria-label="Close">×</button></form>
-      <h2></h2>
+      <h2 id="keysTitle"></h2>
       <p></p>
+    </dialog>
+    <dialog id="preview" aria-labelledby="previewTitle">
+      <form method="dialog">
+        <button aria-label="Close">×</button>
+        <h2 id="previewTitle"></h2>
+      </form>
+      <div id="stage"></div>
+      <div class="detail">
+        <div id="pager" hidden>
+          <button id="previous">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <span id="slideNumber" aria-live="polite"></span>
+          <button id="next">
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <p></p>
+        <a class="dark"
+          ><span></span><svg><use href="#arrow" /></svg
+        ></a>
+      </div>
     </dialog>
   </body>
 </html>

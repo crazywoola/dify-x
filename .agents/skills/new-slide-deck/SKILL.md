@@ -170,7 +170,7 @@ For `index_en.html`: `lang="en"`, drop `editorial-zh.css`, swap `editorial.css` 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css" id="theme">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/github.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github.min.css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -396,6 +396,8 @@ Add one object to the array in `assets/decks.js`. Use the folder name for `id` a
   summaryEn: "Route customer requests to the right team with Dify."
 }
 ```
+
+Add an illustration group with the same ID to `assets/library/covers.svg` using the 400 × 240 cover coordinates.
 
 For English-only decks, use `index.html` and set `englishOnly: true`. Keep both translations of the catalog text.
 
