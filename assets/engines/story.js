@@ -1,9 +1,107 @@
-import { gsap, ScrollTrigger, SplitText } from "./vendor/motion.js";
+import { gsap, ScrollTrigger } from "./vendor/motion.js";
 
-export function mount({ slides, index, jump, reduced, audience }) {
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-  const stage = Reveal.getRevealElement();
-  // Each group of matching fragment indices is a separate stop in the narrative.
+// Reveal handles the actual navigation, including groups of fragments.
+// A stream of trackpad momentum belongs to the same step as the first notch.
+function bindGestures(signal, blocked) {
+  const advance = (delta) => (delta > 0 ? Reveal.next() : Reveal.prev());
+  function nativeInput(target) {
+    if (window.visualViewport?.scale > 1) return true;
+    if (!(target instanceof Element)) return false;
+    if (
+      target.closest(
+        "dialog,input,textarea,select,[contenteditable],video,audio",
+      )
+    )
+      return true;
+    // Keep scrolling local to code panes and other embedded readers.
+    for (
+      let el = target;
+      el && el !== document.body && el !== document.documentElement;
+      el = el.parentElement
+    ) {
+      if (
+        el.scrollHeight > el.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(el).overflowY)
+      )
+        return true;
+    }
+    return false;
+  }
+
+  let last = 0,
+    distance = 0;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (
+        e.defaultPrevented ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        !e.deltaY ||
+        nativeInput(e.target)
+      )
+        return;
+      e.preventDefault();
+      if (blocked() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const delta =
+        e.deltaY *
+        (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+      if (e.timeStamp - last > 150 || distance * delta < 0) distance = 0;
+      last = e.timeStamp;
+      const before = distance;
+      distance += delta;
+      if (Math.abs(before) < 32 && Math.abs(distance) >= 32) advance(delta);
+    },
+    { passive: false, signal },
+  );
+
+  // Cancel inertial page scrolling during a one-finger swipe only.
+  // Leave taps, pinch zoom, and gestures inside native controls alone.
+  let touch;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      touch =
+        e.touches.length === 1 && !nativeInput(e.target) ? e.touches[0] : null;
+    },
+    { passive: true, signal },
+  );
+  window.addEventListener(
+    "touchmove",
+    (e) => {
+      if (touch && e.cancelable) e.preventDefault();
+    },
+    { passive: false, signal },
+  );
+  window.addEventListener(
+    "touchcancel",
+    () => {
+      touch = null;
+    },
+    { signal },
+  );
+  window.addEventListener(
+    "touchend",
+    (e) => {
+      if (!touch) return;
+      const dx = touch.clientX - e.changedTouches[0].clientX;
+      const dy = touch.clientY - e.changedTouches[0].clientY;
+      touch = null;
+      const delta = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+      if (!blocked() && Math.abs(delta) >= 42) advance(delta);
+    },
+    { signal },
+  );
+}
+
+let suspended = false;
+export function mount({ slides, index, jump, reduced, signal }) {
+  const restoration = history.scrollRestoration;
+  history.scrollRestoration = "manual";
+  if (suspended) ScrollTrigger.enable();
+  else gsap.registerPlugin(ScrollTrigger);
+  suspended = false;
   const stops = [];
   const starts = slides.map((slide, i) => {
     const first = stops.length;
@@ -17,142 +115,96 @@ export function mount({ slides, index, jump, reduced, audience }) {
     return first;
   });
   const last = stops.length - 1;
-  const current = () => starts[index()] + (Reveal.getIndices().f ?? -1) + 1;
-  let at = current(),
-    driving = false;
+  function current() {
+    const i = index();
+    // During reverse navigation Reveal can briefly report the visible element
+    // count instead of the group index. Never let that spill into another slide.
+    return Math.min(
+      starts[i] + (Reveal.getIndices().f ?? -1) + 1,
+      (starts[i + 1] ?? stops.length) - 1,
+    );
+  }
+  const blocked = () =>
+    Reveal.isOverview() ||
+    Reveal.isPaused() ||
+    document.documentElement.classList.contains("dx-switching") ||
+    document.querySelector("dialog[open],#dx-picker:not([hidden])");
   const track = document.createElement("div");
   track.className = "dx-track";
   const meter = document.createElement("div");
   meter.className = "dx-story-progress";
-  document.body.append(track);
-  if (!audience) document.body.append(meter);
+  document.body.append(track, meter);
   document.documentElement.classList.add("dx-story");
-  history.scrollRestoration = "manual";
-  let stride;
+
+  let stride, at;
+  function follow() {
+    if (signal.aborted) return;
+    const step = current();
+    const top = step * stride;
+    if (Math.abs(window.scrollY - top) > 0.5) window.scrollTo(0, top);
+    if (step !== at) {
+      gsap.to(meter, {
+        scaleX: (step + 1) / stops.length,
+        duration: at == null || reduced ? 0 : 0.24,
+        ease: "power2.out",
+        overwrite: true,
+      });
+    }
+    at = step;
+  }
   function measure() {
     stride = Math.round(Math.max(210, Math.min(innerHeight * 0.46, 480)));
     track.style.height = innerHeight + stride * last + "px";
-    window.scrollTo(0, at * stride);
+    follow();
   }
   measure();
-
-  // Restore the original DOM on every exit, including rapid scrubbing.
-  let entrance;
-  function introduce(slide) {
-    entrance?.revert();
-    if (reduced || Reveal.isOverview()) return;
-    entrance = gsap.context(() => {
-      const heading = slide.querySelector("h1,h2");
-      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-      if (heading && !heading.closest(".fragment,.visually-hidden")) {
-        const plain =
-          !heading.childElementCount &&
-          heading.textContent.length <= 85 &&
-          heading.offsetHeight <
-            parseFloat(getComputedStyle(heading).fontSize) * 1.8;
-        if (plain) {
-          const split = SplitText.create(heading, {
-            type: "words,chars",
-            tag: "span",
-            aria: "auto",
-          });
-          timeline.from(split.chars, {
-            yPercent: 32,
-            opacity: 0,
-            stagger: { amount: 0.24 },
-            duration: 0.43,
-            onComplete: () => split.revert(),
-          });
-        } else timeline.from(heading, { y: 28, opacity: 0, duration: 0.5 });
-      }
-      const items = [
-        ...slide.querySelectorAll(
-          "article, figure, .card, .nordic-card, .tile, .step, .box, .pane, .node, .grid > div, .atlas-card",
-        ),
-      ].filter((el) => !el.closest(".fragment,aside") && !el.contains(heading));
-      if (items.length) {
-        timeline.from(
-          items.slice(0, 10),
-          { y: 34, opacity: 0, duration: 0.5, stagger: { amount: 0.26 } },
-          0.09,
-        );
-      }
-      const image = slide.querySelector(
-        ".photo-bg, .slide-visual img, .split-visual-frame img, figure img",
-      );
-      if (image)
-        timeline.from(
-          image,
-          { scale: 1.08, duration: 0.95, ease: "power2.out" },
-          0,
-        );
-    }, slide);
-  }
-  function draw(position) {
-    const step = Math.round(position);
-    if (step !== at) {
-      driving = true;
-      at = step;
-      const { i, f } = stops[at];
-      jump(i, f);
-      driving = false;
-    }
-    meter.style.transform = "scaleX(" + (position + 1) / stops.length + ")";
-    if (reduced || Reveal.isOverview()) return;
-    const delta = position - step;
-    const neighbor = stops[step + Math.sign(delta)];
-    const amount = neighbor && neighbor.i !== stops[step].i ? delta * 2 : 0;
-    // Subtle perspective at the edges of each scene; text is full-size at rest.
-    gsap.set(stage, {
-      scale: 1 - amount * 0.045,
-      yPercent: -amount * 3,
-      opacity: 1 - Math.pow(amount, 4) * 0.76,
-    });
-  }
+  // Support direct scroll positioning and assistive input without a second
+  // snap timer that could undo a keyboard, toolbar or slide navigator action.
   const trigger = ScrollTrigger.create({
     start: 0,
     end: () => Math.max(1, last * stride),
-    onUpdate: (self) => {
-      if (!Reveal.isOverview() && !Reveal.isPaused())
-        draw(self.progress * last);
+    onUpdate() {
+      if (blocked() || ScrollTrigger.isRefreshing || signal.aborted) return;
+      const target = Math.max(
+        0,
+        Math.min(last, Math.round(window.scrollY / stride)),
+      );
+      if (target !== current()) {
+        const { i, f } = stops[target];
+        jump(i, f);
+      }
+      follow();
     },
-    snap: last
-      ? {
-          snapTo: 1 / last,
-          directional: true,
-          inertia: false,
-          delay: 0.14,
-          duration: reduced ? 0 : 0.28,
-          ease: "power2.out",
-        }
-      : false,
   });
-  function follow() {
-    if (driving) return;
-    trigger.getTween(true)?.kill?.();
-    at = current();
-    window.scrollTo(0, at * stride);
-    draw(at);
-  }
-  Reveal.on("slidechanged", ({ currentSlide }) => {
-    follow();
-    introduce(currentSlide);
-  });
-  for (const name of [
+  const events = [
+    "slidechanged",
     "fragmentshown",
     "fragmenthidden",
     "overviewhidden",
     "resumed",
-  ])
-    Reveal.on(name, follow);
-  Reveal.on("overviewshown", () => {
-    entrance?.revert();
-    gsap.set(stage, { clearProps: "opacity,transform" });
-  });
-  window.addEventListener("resize", () => {
-    measure();
-    trigger.refresh();
-  });
-  introduce(Reveal.getCurrentSlide());
-  draw(at);
+  ];
+  for (const name of events) Reveal.on(name, follow);
+  window.addEventListener(
+    "resize",
+    () => {
+      measure();
+      trigger.refresh();
+    },
+    { signal },
+  );
+  bindGestures(signal, blocked);
+  return () => {
+    for (const name of events) Reveal.off(name, follow);
+    trigger.kill();
+    if (!ScrollTrigger.getAll().length) {
+      ScrollTrigger.disable();
+      suspended = true;
+    }
+    gsap.killTweensOf(meter);
+    meter.remove();
+    track.remove();
+    document.documentElement.classList.remove("dx-story");
+    history.scrollRestoration = restoration;
+    window.scrollTo(0, 0);
+  };
 }

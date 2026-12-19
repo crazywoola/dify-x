@@ -102,15 +102,16 @@ function connectSlides(frame) {
       if (event.key === "ArrowLeft") slides.prev();
       if (event.key === "ArrowRight") slides.next();
     };
-    function sync() {
-      const { h, v } = slides.getIndices();
+    function sync(event) {
+      if (!stage.contains(frame)) return;
       const number = slides.getSlides().indexOf(slides.getCurrentSlide()) + 1;
       $("#slideNumber").textContent = number + " / " + slides.getTotalSlides();
-      $(".detail a").href =
-        frame.contentWindow.location.href.split("#")[0] +
-        "#/" +
-        h +
-        (v ? "/" + v : "");
+      // A fresh Space preview opens the map. Only link to a particular
+      // slide and fragment once the visitor navigates within the preview.
+      if (event) {
+        const path = slides.getSlidePath();
+        $(".detail a").hash = path === "/" ? "/0" : path;
+      }
       const fragments = slides.availableFragments();
       previous.disabled = slides.isFirstSlide() && !fragments.prev;
       next.disabled = slides.isLastSlide() && !fragments.next;
@@ -165,6 +166,10 @@ for (const dialog of document.querySelectorAll("dialog")) {
   };
 }
 
+function engineQuery() {
+  return engine === "classic" ? "" : "?engine=" + engine;
+}
+
 function card(d, i, position) {
   const item = document.createElement("article");
   const [paper, color] = palette[i % palette.length];
@@ -185,7 +190,7 @@ function card(d, i, position) {
     d.id +
     "/" +
     (zh || d.englishOnly ? "index.html" : "index_en.html") +
-    (engine === "classic" ? "" : "?engine=" + engine);
+    engineQuery();
   const peek = item.querySelector(".peek");
   peek.title = peek.ariaLabel =
     tr("预览", "Preview") + " · " + tr(d.titleZh, d.titleEn);
@@ -267,14 +272,17 @@ function updateEngines() {
     button.querySelector("span").textContent = tr(...engineLabels[id]);
     button.setAttribute("aria-pressed", id === engine);
     button.onclick = () => {
+      if (engine === id) return;
       engine = id;
       try {
         localStorage.setItem("difyx.engine", id);
       } catch {}
       params.set("engine", id);
       history.replaceState(null, "", "?" + params + location.hash);
-      updateEngines();
-      render();
+      for (const option of $("#engines").children)
+        option.setAttribute("aria-pressed", option === button);
+      for (const link of results.querySelectorAll(".entry"))
+        link.search = engineQuery();
     };
   }
 }

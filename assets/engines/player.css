@@ -83,8 +83,10 @@
   width: 13px;
   height: 13px;
 }
-body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
+body:not(.dx-mapped)
+  .dx-idle:not(:hover, :focus-within, :has([aria-expanded="true"])) {
   opacity: 0;
+  pointer-events: none;
   transform: translate(-50%, 8px);
 }
 .dx-dock:focus-within {
@@ -96,7 +98,8 @@ body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
     right: 10px;
     transform: none;
   }
-  body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
+  body:not(.dx-mapped)
+    .dx-idle:not(:hover, :focus-within, :has([aria-expanded="true"])) {
     transform: translateY(8px);
   }
 }
@@ -113,7 +116,7 @@ body:not(.dx-mapped) .dx-idle:not(:hover, :focus-within) {
   }
 }
 html.dx-story {
-  overflow-y: auto !important;
+  overflow-y: hidden !important;
   overscroll-behavior-y: none;
   scrollbar-width: none;
   scroll-behavior: auto !important;
@@ -137,9 +140,6 @@ html.dx-story body > .reveal {
 }
 html.dx-story .reveal {
   touch-action: pan-y pinch-zoom;
-}
-html.dx-story:has(dialog[open]) {
-  overflow: hidden !important;
 }
 .dx-story-progress {
   position: fixed;
@@ -167,8 +167,8 @@ html.dx-story:has(dialog[open]) {
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.23s,
-    visibility 0.23s;
+    opacity 180ms ease 90ms,
+    visibility 0s linear 270ms;
 }
 .dx-universe::before {
   content: "";
@@ -182,6 +182,20 @@ html.dx-story:has(dialog[open]) {
 .dx-visible {
   opacity: 1;
   visibility: visible;
+  transition: opacity 160ms ease;
+}
+/* Move and zoom in a single beat, with no intermediate title screen. */
+#dx-camera,
+#dx-camera > div {
+  transition-delay: 0ms !important;
+}
+.dx-loading-map .dx-universe,
+.dx-loading-map .dx-map-header {
+  transition: none;
+}
+.dx-mapped .dx-universe button.dx-node[aria-current="step"] {
+  outline: 4px solid #a6ddff;
+  outline-offset: 5px;
 }
 .dx-mapped .dx-universe {
   pointer-events: auto;
@@ -195,6 +209,30 @@ html.dx-story:has(dialog[open]) {
   touch-action: none;
   cursor: grab;
   user-select: none;
+}
+/* A flattened composite prevents Chromium clipping cards at the viewport
+   edges while pinching. Fade under the fixed controls rather than over them. */
+.dx-zoomed #dx-camera > div {
+  transform-style: flat !important;
+}
+.dx-mapped .dx-universe:has(.dx-zoomed)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #0d1833 0%,
+    #0d1833f2 70px,
+    transparent 112px,
+    transparent calc(100% - 126px),
+    #0d1833ee calc(100% - 65px),
+    #0d1833
+  );
+}
+.dx-map-header,
+.dx-caption {
+  z-index: 1;
 }
 .dx-pan:active {
   cursor: grabbing;
@@ -265,24 +303,64 @@ html.dx-story:has(dialog[open]) {
   overflow: hidden;
   letter-spacing: -0.02em;
 }
-/* Composite the map as one layer while zoomed. With hundreds of wire
-   segments, Chromium can otherwise cull partially visible nodes. */
-.dx-zoomed #dx-camera > div {
-  transform-style: flat !important;
-}
 .dx-edges {
   position: absolute;
-  transform-style: preserve-3d;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: #7db8fa;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  transform: translateZ(-170px);
   pointer-events: none;
 }
-.dx-edges i {
+.dx-caption {
   position: absolute;
-  left: 0;
-  top: 0;
-  height: 4px;
-  background: #85bfff;
-  box-shadow: 0 0 13px #358dff;
-  transform-origin: 0 50%;
+  bottom: max(73px, calc(env(safe-area-inset-bottom) + 60px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(88vw, 800px);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(13px, 1.15vw, 19px);
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0d1734df;
+  color: #eff7ff;
+  pointer-events: none;
+  opacity: 0;
+}
+.dx-caption span {
+  font:
+    500 0.95em ui-monospace,
+    monospace;
+  color: #89baff;
+}
+.dx-caption b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.dx-mapped .dx-caption {
+  opacity: 1;
+}
+@media (max-height: 420px) {
+  .dx-caption {
+    display: none;
+  }
+  .dx-map-header {
+    top: 9px;
+  }
+  .dx-map-header span {
+    display: none;
+  }
 }
 .dx-map-header {
   position: absolute;
@@ -401,5 +479,66 @@ html.dx-story:has(dialog[open]) {
   }
   .dx-map-header strong {
     font-size: 14px;
+  }
+}
+
+.dx-choice[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#dx-picker {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 0;
+  width: 232px;
+  background: rgba(19, 25, 44, 0.98);
+  border: 1px solid #ffffff24;
+  box-shadow: 0 12px 36px #09132c38;
+  border-radius: 19px;
+  padding: 6px;
+  color: white;
+}
+#dx-picker button {
+  display: grid;
+  width: 100%;
+  height: auto;
+  grid-template-columns: 32px 1fr 19px;
+  text-align: left;
+  border-radius: 13px;
+  padding: 10px;
+  gap: 10px;
+}
+#dx-picker [aria-pressed="false"] svg {
+  visibility: hidden;
+}
+#dx-picker button > span:first-child {
+  background: #ffffff10;
+  border-radius: 9px;
+  color: #bdd6ff;
+  text-align: center;
+  font:
+    600 13px/32px ui-monospace,
+    monospace;
+}
+#dx-picker [aria-pressed="true"] > span:first-child {
+  background: #375ff4;
+  color: white;
+}
+#dx-picker small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #bbc5db;
+  margin-top: 3px;
+}
+@media (max-width: 450px) {
+  #dx-picker {
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-height: 290px) {
+  #dx-picker {
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
   }
 }

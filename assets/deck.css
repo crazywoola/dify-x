@@ -149,7 +149,16 @@ button.dx-menu:focus-visible {
   font-size: 12px;
   text-align: center;
 }
-.dx-audience :is(.lang-switch, .dx-menu, .slide-number, .progress) {
+.dx-audience
+  :is(
+    .lang-switch,
+    .dx-menu,
+    .slide-number,
+    .progress,
+    .reveal > .controls,
+    .dx-dock,
+    .dx-story-progress
+  ) {
   display: none !important;
 }
 .reveal .slides :is(h1, h2, h3) {
@@ -307,4 +316,31 @@ button.dx-menu:focus-visible {
   .dx-engines a {
     font-size: 12px;
   }
+}
+
+/* Don't paint the title slide underneath a cold start in the spatial map. */
+html.dx-loading-map body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #0c1631;
+  z-index: 10002;
+  pointer-events: none;
+}
+.dx-switching body {
+  cursor: progress;
+}
+.dx-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 80px;
+  z-index: 10003;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  background: #151b30;
+  color: white;
+  border-radius: 12px;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
 }

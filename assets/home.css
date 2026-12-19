@@ -708,6 +708,13 @@ iframe {
   padding: 0 11px;
   gap: 6px;
   white-space: nowrap;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+#engines button:active {
+  transform: none;
 }
 #engines svg {
   width: 16px;

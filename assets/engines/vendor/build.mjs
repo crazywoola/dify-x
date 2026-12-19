@@ -37,8 +37,7 @@ await pack(
   "motion",
   `
 export {gsap} from 'gsap';
-export {ScrollTrigger} from 'gsap/ScrollTrigger';
-export {SplitText} from 'gsap/SplitText';`,
+export {ScrollTrigger} from 'gsap/ScrollTrigger';`,
 );
 
 // Only load the camera, utilities and GC. The host owns URL state, input and viewport.
@@ -64,9 +63,7 @@ await pack(
     read("lib/gc.js"),
     read("lib/util.js"),
     "export const impress = window.impress;",
-    ...["Vector3", "Quaternion", "Matrix4"].map(
-      (name) => "export {" + name + "} from 'three/src/math/" + name + ".js';",
-    ),
+    "export {Vector3} from 'three/src/math/Vector3.js';",
     "export {CatmullRomCurve3} from 'three/src/extras/curves/CatmullRomCurve3.js';",
   ].join("\n"),
 );

@@ -3,19 +3,51 @@ const DifyDeck = (() => {
   const zh = document.documentElement.lang.startsWith("zh");
   const text = (cn, en) => (zh ? cn : en);
   const params = new URLSearchParams(location.search);
-  const audience = params.get("present") === "1";
+  let audience = params.get("present") === "1";
   const preview = window.self !== window.top;
   const requested = params.get("engine");
-  const engine =
+  let engine =
     !preview &&
     !params.has("view") &&
     !params.has("print-pdf") &&
+    !params.has("receiver") &&
     ["story", "space"].includes(requested)
       ? requested
       : "classic";
   const base = new URL("engines/", document.currentScript.src);
   const openingHash = location.hash.slice(2);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const root = document.documentElement;
+  const startOnMap = engine === "space" && !openingHash && !audience;
+
+  let classic,
+    sheetReady,
+    unmount,
+    revision = 0;
+
+  function settings(id) {
+    if (id === "classic" || id === "scroll")
+      return {
+        ...classic,
+        view: id === "scroll" ? "scroll" : null,
+        touch: id !== "scroll" && classic.touch,
+        scrollActivationWidth: 0,
+      };
+    return {
+      view: null,
+      scrollActivationWidth: 0,
+      transition: "none",
+      backgroundTransition: "none",
+      controls: "speaker",
+      navigationMode: "linear",
+      touch: id === "space",
+      mouseWheel: false,
+      progress: false,
+      slideNumber: false,
+      autoAnimate: false,
+    };
+  }
 
   function start(options) {
     const plugins = new Set([
@@ -26,8 +58,7 @@ const DifyDeck = (() => {
     const config = {
       ...options,
       plugins: [...plugins],
-      controls:
-        audience || preview || options.controls === false ? "speaker" : true,
+      controls: preview || options.controls === false ? "speaker" : true,
       controlsTutorial: false,
       hash: !preview,
       history: false,
@@ -44,23 +75,26 @@ const DifyDeck = (() => {
       transitionSpeed: "fast",
       pdfSeparateFragments: false,
     };
-    if (engine !== "classic") {
-      Object.assign(config, {
-        scrollActivationWidth: 0,
-        transition: "none",
-        backgroundTransition: "none",
-        controls: "speaker",
-        navigationMode: "linear",
-        touch: engine !== "story",
-        progress: false,
-        slideNumber: false,
-      });
-    }
     if (reduced) {
       config.transition = "none";
       config.backgroundTransition = "none";
       config.autoAnimate = false;
     }
+    // Only restore the Reveal options that playback engines override.
+    classic = {
+      transition: "slide",
+      backgroundTransition: "fade",
+      navigationMode: "default",
+      touch: true,
+      mouseWheel: false,
+      progress: true,
+      autoAnimate: true,
+      controls: config.controls,
+      slideNumber: config.slideNumber,
+    };
+    for (const key of Object.keys(classic))
+      classic[key] = config[key] ?? classic[key];
+    if (engine !== "classic") Object.assign(config, settings(engine));
     // data-id must exist before Reveal resolves an incoming named link.
     const leaves = document.querySelectorAll(
       ".reveal .slides section:not(:has(>section))",
@@ -74,20 +108,52 @@ const DifyDeck = (() => {
     });
     Reveal.on("ready", () => {
       if (preview || Reveal.isPrintView() || Reveal.isSpeakerNotes()) return;
+      if (startOnMap) root.classList.add("dx-loading-map");
+      document.body.classList.toggle("dx-audience", audience);
       const slides = Array.from(leaves);
       // An explicit link should win over a previously saved scroll position.
-      const target = slides.find((s) => s.dataset.id === openingHash);
-      if (target && Reveal.isScrollView()) goTo(target);
+      const [title, fragment] = openingHash.split("/");
+      const target = slides.find((s) => s.dataset.id === title);
+      if (target && Reveal.isScrollView()) goTo(target, Number(fragment));
       syncLanguageLinks();
-      if (engine !== "classic") {
-        mountEngine(slides).catch((error) => {
-          console.error("Presentation engine failed to load", error);
-          const url = slideURL();
-          url.searchParams.delete("engine");
-          location.replace(url);
-        });
+      if (engine !== "classic") switchEngine(engine, true);
+      else root.dataset.engine = "classic";
+      function setAudience(active) {
+        audience = active;
+        document.querySelector(".dx-dialog[open]")?.close();
+        if (Reveal.isOverview()) Reveal.toggleOverview(false);
+        document.dispatchEvent(new Event("dx-focus"));
+        document.body.classList.toggle("dx-audience", active);
       }
-      const toggle = () => changeMode("present", audience ? null : "1");
+      // Keep a single temporary entry so a tablet's Back gesture can
+      // exit audience mode without walking back through slide changes.
+      let audienceEntry = false;
+      function toggle() {
+        if (Reveal.isScrollView()) switchEngine("classic");
+        const url = slideURL();
+        if (audience) {
+          if (audienceEntry) {
+            history.back();
+            return;
+          }
+          url.searchParams.delete("present");
+          history.replaceState(history.state, "", url);
+        } else {
+          history.replaceState(history.state, "", url);
+          url.searchParams.set("present", "1");
+          history.pushState(null, "", url);
+          audienceEntry = true;
+        }
+        setAudience(!audience);
+      }
+      window.addEventListener("popstate", () => {
+        const active =
+          new URLSearchParams(location.search).get("present") === "1";
+        if (active === audience) return;
+        audienceEntry = active;
+        history.replaceState(history.state, "", slideURL());
+        setAudience(active);
+      });
       Reveal.addKeyBinding(
         {
           keyCode: 65,
@@ -96,97 +162,182 @@ const DifyDeck = (() => {
         },
         toggle,
       );
-      if (audience) {
-        document.body.classList.add("dx-audience");
-        return;
-      }
       installMenu(slides, toggle);
     });
     return Reveal.initialize(config);
   }
 
-  async function mountEngine(slides) {
-    const sheet = document.createElement("link");
-    sheet.rel = "stylesheet";
-    sheet.href = new URL("player.css", base);
-    const loaded = new Promise((resolve, reject) => {
+  function loadStyles() {
+    return new Promise((resolve, reject) => {
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href = new URL("player.css", base);
       sheet.onload = resolve;
-      sheet.onerror = reject;
-    });
-    document.head.append(sheet);
-    const [player, driver] = await Promise.all([
-      import(new URL("player.js", base)),
-      import(new URL(engine + ".js", base)),
-      loaded,
-    ]);
-    player.start({
-      engine,
-      slides,
-      driver,
-      text,
-      audience,
-      reduced,
-      openingHash,
-      slideTitle,
+      sheet.onerror = () => {
+        sheet.remove();
+        sheetReady = null;
+        reject(new Error("Player styles unavailable"));
+      };
+      document.head.append(sheet);
     });
   }
 
-  function goTo(slide) {
+  function engineURL(id) {
+    const url = slideURL();
+    for (const key of ["view", "mode", "engine"]) url.searchParams.delete(key);
+    if (id === "scroll") url.searchParams.set("view", "scroll");
+    else if (id === "classic") url.searchParams.set("mode", "slides");
+    else url.searchParams.set("engine", id);
+    return url;
+  }
+
+  // Keep the live slide on screen while loading the next driver. Only the
+  // last request may commit, and all teardown/setup runs in the same frame.
+  async function switchEngine(id, initial = false) {
+    const version = ++revision;
+    const reader = id === "scroll";
+    const next = reader ? "classic" : id;
+    const current = Reveal.isScrollView() ? "scroll" : engine;
+    if (!initial && current === id && (next === "classic" || unmount)) {
+      root.classList.remove("dx-switching");
+      return;
+    }
+    root.classList.add("dx-switching");
+    let player, driver;
+    try {
+      if (next !== "classic") {
+        [player, driver] = await Promise.all([
+          import(new URL("player.js", base)),
+          import(new URL(next + ".js", base)),
+          (sheetReady ??= loadStyles()),
+        ]);
+      }
+      if (version !== revision) return;
+      if (Reveal.isOverview()) Reveal.toggleOverview(false);
+      const { h, v, f } = Reveal.getIndices();
+      const slide = Reveal.getCurrentSlide();
+      const url = engineURL(id);
+      unmount?.();
+      unmount = undefined;
+      engine = next;
+      if (!initial) {
+        history.replaceState(history.state, "", url);
+        Reveal.configure(settings(id));
+        if (reader) {
+          Reveal.toggleScrollView(true);
+          goTo(slide, f);
+        } else if (current === "scroll") {
+          // Reveal regenerates section elements when leaving its scroll view.
+          Reveal.toggleScrollView(false);
+          Reveal.slide(h, v, f);
+        }
+      }
+      if (player)
+        unmount = player.start({
+          engine,
+          slides: Reveal.getSlides(),
+          driver,
+          text,
+          reduced,
+          slideTitle,
+          startOnMap: initial && startOnMap && !h && !v && !(f >= 0),
+          switchEngine,
+        });
+      root.dataset.engine = engine;
+      if (!initial && !reader && current !== "scroll") {
+        try {
+          localStorage.setItem("difyx.engine", engine);
+        } catch {}
+      }
+    } catch (error) {
+      if (version !== revision) return;
+      console.error("Presentation engine failed to load", error);
+      // A failed download leaves the running player untouched.
+      if (initial || (!unmount && engine !== "classic")) {
+        engine = "classic";
+        history.replaceState(history.state, "", engineURL(engine));
+        Reveal.configure(settings(engine));
+        root.dataset.engine = engine;
+      }
+      const notice = document.createElement("div");
+      notice.className = "dx-notice";
+      notice.setAttribute("role", "status");
+      notice.textContent = text(
+        "引擎加载失败，已保留当前页。",
+        "Couldn’t load that engine. Your slide is still open.",
+      );
+      document.body.append(notice);
+      setTimeout(() => notice.remove(), 3000);
+    } finally {
+      if (version === revision) {
+        root.classList.remove("dx-loading-map", "dx-switching");
+        document.dispatchEvent(new Event("dx-engine"));
+      }
+    }
+  }
+
+  function goTo(slide, fragment) {
     const { h, v } = Reveal.getIndices(slide);
     Reveal.slide(h, v);
-    // Scroll triggers start on fractional pixels. Round into the target page.
-    if (Reveal.isScrollView() && (h || v))
-      Reveal.getViewportElement().scrollTop += 1;
+    if (!Reveal.isScrollView()) return;
+    const viewport = Reveal.getViewportElement();
+    // Reveal uses viewport top to select a page and viewport center to select
+    // a fragment. Aim inside both ranges instead of landing on a boundary.
+    const group = slide
+      .closest(".scroll-page")
+      ?.querySelectorAll(".scroll-snap-point");
+    if (group?.length > 1 && Number.isInteger(fragment)) {
+      const stops = [...viewport.querySelectorAll(".scroll-snap-point")];
+      const page = stops.indexOf(group[0]);
+      const offset =
+        page + Math.max(0, Math.min(fragment + 1, group.length - 1));
+      const top =
+        ((offset + 0.5) * viewport.scrollHeight) / stops.length -
+        viewport.clientHeight / 2;
+      const stride =
+        (viewport.scrollHeight - viewport.clientHeight) / stops.length;
+      viewport.scrollTop = Math.max(
+        page * stride + 1,
+        Math.min(top, (page + group.length) * stride - 1),
+      );
+    } else if (h || v) viewport.scrollTop += 1;
   }
 
   function syncLanguageLinks() {
     // Only decks with explicitly paired IDs can safely retain slide position.
     const links = document.querySelectorAll(".lang-switch a,body>nav a[lang]");
-    if (engine !== "classic") {
-      for (const button of document.querySelectorAll(
-        ".language-switch button",
-      )) {
-        button.onclick = () => {
-          const url = new URL(
-            button.textContent.trim() === "EN" ? "index_en.html" : "index.html",
-            location.href,
-          );
-          url.searchParams.set("engine", engine);
-          location.assign(url);
-        };
-      }
+    for (const button of document.querySelectorAll(".language-switch button")) {
+      button.onclick = () => {
+        const url = new URL(
+          button.textContent.trim() === "EN" ? "index_en.html" : "index.html",
+          location.href,
+        );
+        if (engine !== "classic") url.searchParams.set("engine", engine);
+        location.assign(url);
+      };
     }
     function sync() {
       const id = Reveal.getCurrentSlide()?.dataset.slideId;
+      const hash = id ? slideURL().hash : "";
       links.forEach((link) => {
-        if (engine !== "classic") link.search = "?engine=" + engine;
-        if (id) link.hash = "/" + id;
+        link.search = engine === "classic" ? "" : "?engine=" + engine;
+        link.hash = hash;
       });
     }
-    Reveal.on("slidechanged", sync);
+    document.addEventListener("dx-engine", sync);
+    for (const event of ["slidechanged", "fragmentshown", "fragmenthidden"])
+      Reveal.on(event, () => queueMicrotask(sync));
     sync();
   }
 
   function slideURL() {
     const url = new URL(location.href);
     const current = Reveal.getCurrentSlide();
-    url.hash = "/" + (current.dataset.id || current.id);
+    const { f } = Reveal.getIndices();
+    url.hash =
+      "/" + (current.dataset.id || current.id) + (f >= 0 ? "/" + f : "");
     return url;
   }
-  function changeMode(key, value) {
-    const url = slideURL();
-    if (value) url.searchParams.set(key, value);
-    else url.searchParams.delete(key);
-    if (value === "scroll") {
-      url.searchParams.delete("engine");
-      url.searchParams.delete("mode");
-    } else {
-      url.searchParams.delete("view");
-      url.searchParams.set("mode", "slides");
-    }
-    location.assign(url);
-  }
-
   function slideText(slide) {
     const copy = slide.cloneNode(true);
     copy
@@ -225,10 +376,10 @@ const DifyDeck = (() => {
       <div class="dx-actions">
         <button data-copy>${text("复制本页链接", "Copy slide link")}</button>
         <button data-view></button>
-        <button data-overview>${engine === "space" ? text("三维全景", "Spatial canvas") : text("缩略图总览", "Overview")} <kbd>O</kbd></button>
+        <button data-overview><span></span><kbd>O</kbd></button>
         <button data-notes>${text("演讲者视图", "Speaker view")} <kbd>S</kbd></button>
         <button data-audience>${text("观众模式", "Audience view")} <kbd>A</kbd></button>
-        <a href="../?lang=${zh ? "zh" : "en"}&engine=${engine}">${text("返回演示库", "Back to library")}</a>
+        <a data-library href="../?lang=${zh ? "zh" : "en"}&engine=${engine}">${text("返回演示库", "Back to library")}</a>
       </div>
       <footer>${text("按 A 退出观众模式 · Alt + 单击放大", "A exits audience view · Alt + click to zoom")}</footer>`;
     document.body.append(opener, dialog);
@@ -280,6 +431,7 @@ const DifyDeck = (() => {
     }
     input.oninput = filter;
     dialog.onkeydown = (e) => {
+      if (!dialog.open) return;
       e.stopPropagation();
       const visible = rows.filter(({ row }) => !row.hidden);
       if (!visible.length) return;
@@ -298,8 +450,24 @@ const DifyDeck = (() => {
         else visible[Math.min(next, visible.length - 1)].row.focus();
       }
     };
+    for (const link of dialog.querySelectorAll("[data-engine]")) {
+      link.onclick = (event) => {
+        if (
+          event.button ||
+          event.altKey ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey
+        )
+          return;
+        event.preventDefault();
+        link.blur();
+        dialog.close();
+        switchEngine(link.dataset.engine);
+      };
+    }
     function open() {
-      if (dialog.open || Reveal.isPaused()) return;
+      if (audience || dialog.open || Reveal.isPaused()) return;
       if (Reveal.isOverview()) Reveal.toggleOverview(false);
       const scroll = Reveal.isScrollView();
       get("[data-view]").textContent = scroll
@@ -311,12 +479,7 @@ const DifyDeck = (() => {
       filter();
       for (const link of dialog.querySelectorAll("[data-engine]")) {
         const id = link.dataset.engine;
-        const url = slideURL();
-        url.searchParams.delete("view");
-        url.searchParams.delete("mode");
-        if (id === "classic") url.searchParams.delete("engine");
-        else url.searchParams.set("engine", id);
-        link.href = url;
+        link.href = engineURL(id);
         link.setAttribute(
           "aria-current",
           id === engine && !scroll ? "true" : "false",
@@ -324,12 +487,16 @@ const DifyDeck = (() => {
       }
       const current = Reveal.getCurrentSlide();
       const language = get("[data-language]");
-      if (language && engine !== "classic")
-        language.search = "?engine=" + engine;
+      get("[data-library]").href =
+        "../?lang=" + (zh ? "zh" : "en") + "&engine=" + engine;
+      get("[data-overview] span").textContent =
+        engine === "space"
+          ? text("三维全景", "Spatial canvas")
+          : text("缩略图总览", "Overview");
       if (language)
-        language.hash = current.dataset.slideId
-          ? "/" + current.dataset.slideId
-          : "";
+        language.search = engine === "classic" ? "" : "?engine=" + engine;
+      if (language)
+        language.hash = current.dataset.slideId ? slideURL().hash : "";
       rows.forEach(({ row, s }) =>
         row.setAttribute(
           "aria-current",
@@ -354,8 +521,10 @@ const DifyDeck = (() => {
         dialog.close();
     });
     get("[data-close]").onclick = () => dialog.close();
-    get("[data-view]").onclick = () =>
-      changeMode("view", Reveal.isScrollView() ? null : "scroll");
+    get("[data-view]").onclick = () => {
+      dialog.close();
+      switchEngine(Reveal.isScrollView() ? "classic" : "scroll");
+    };
     get("[data-overview]").onclick = () => {
       dialog.close();
       if (engine === "space") document.dispatchEvent(new Event("dx-map"));
@@ -386,7 +555,11 @@ const DifyDeck = (() => {
       open,
     );
     document.addEventListener("keydown", (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (
+        !audience &&
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         open();
         input.select();

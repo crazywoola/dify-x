@@ -23,15 +23,15 @@ Select a card to open a deck, or use the eye button to preview it in place. Use 
 
 ## 演示引擎 · Playback engines
 
-首页默认使用 01，并在本机记住后续选择。放映中按 **M** 或点左下角目录可在当前页切换引擎。原有直链继续使用经典模式。
+首页默认使用 01，并在本机记住后续选择。点底栏引擎名或按 **M** 切换，保留当前页和已展开的分步内容。原有直链继续使用经典模式。
 
 | Engine | 操作 | Controls |
 | --- | --- | --- |
-| [01 滚动叙事 · Story](https://crazywoola.github.io/dify-x/agent-systems/index.html?engine=story) | 滚动或上下滑动，逐步展示同页内容 | Scroll, swipe vertically or use arrow keys to advance through slides and fragments |
-| [02 三维画布 · Space](https://crazywoola.github.io/dify-x/milvus/index.html?engine=space) | 拖动画布，滚轮或双指缩放。点节点进入放映，按 O 返回全景 | Drag to pan, pinch or scroll to zoom, select a node to present and press O to return |
+| [01 滚动叙事 · Story](https://crazywoola.github.io/dify-x/agent-systems/index.html?engine=story) | 滚动或单指滑动，每次手势前进或后退一步 | Scroll, swipe vertically or use arrow keys to advance through slides and fragments |
+| [02 三维画布 · Space](https://crazywoola.github.io/dify-x/milvus/index.html?engine=space) | 按 O 查看全景，拖动或双指缩放。点击节点或用方向键选择，按回车进入，Esc 取消 | Press O for the map. Drag to pan and pinch or scroll to zoom. Click a node or use the arrow keys and Enter. Esc cancels |
 | [经典放映 · Classic](https://crazywoola.github.io/dify-x/milvus/index.html) | 保留 Reveal 的放映和阅读模式 | Standard Reveal playback with continuous reading on phones |
 
-The library starts in Story and remembers your selection. Press **M** to switch engines at the current slide. A Space URL with a slide hash opens the slide directly. Both engines respect reduced motion.
+The library starts in Story and remembers your selection. Use the engine name on the bottom bar or press **M** to switch in place, keeping the current slide and fragment. A Space URL with a slide hash opens the slide directly. Both engines respect reduced motion.
 
 ## 放映与阅读 · Present and read
 
@@ -59,13 +59,13 @@ Use `?lang=zh` or `?lang=en` to override the saved language. On a first visit, t
 
 ### 播放器架构 · Player architecture
 
-[The shared controller](assets/deck.js) uses Reveal for slide and fragment state, language links, notes and printing. It imports only the selected [engine](assets/engines/) and falls back to classic playback if that import fails. The homepage preview, continuous reader and PDF view skip both engines.
+[The shared controller](assets/deck.js) uses Reveal for slide and fragment state, language links, notes and printing. It loads each [engine](assets/engines/) on demand and cleans up the previous one before activating it. Failed downloads keep the current player active, with classic playback as the initial fallback. The homepage preview, continuous reader and PDF view skip both engines.
 
-Story uses GSAP, ScrollTrigger and SplitText under the [GSAP standard license](https://gsap.com/standard-license/). Space uses [Three.js](assets/engines/vendor/three-LICENSE) for path geometry and an adapted [impress.js](assets/engines/vendor/impress.js-LICENSE) camera for CSS 3D. The host controls keyboard input, URL and viewport settings. To rebuild the two local bundles from pinned npm packages, run `node assets/engines/vendor/build.mjs`.
+Story uses GSAP and ScrollTrigger under the [GSAP standard license](https://gsap.com/standard-license/). Space uses [Three.js](assets/engines/vendor/three-LICENSE) for path geometry and an adapted [impress.js](assets/engines/vendor/impress.js-LICENSE) camera for CSS 3D. The host controls keyboard input, URL and viewport settings. To rebuild the two local bundles from pinned npm packages, run `node assets/engines/vendor/build.mjs`.
 
 ### 回归检查 · Regression check
 
-Run `python3 tests/slides.py` with Playwright for Python and Chromium installed. The test starts a local server, visits each slide at 1440 × 810, checks navigation and text bounds, then switches to a phone viewport and tests the slide navigator. Run `python3 tests/engines.py` to check both additional engines across all library entries.
+Run `python3 tests/slides.py` with Playwright for Python and Chromium installed. The test starts a local server, visits each slide at 1440 × 810, checks navigation and text bounds, then switches to a phone viewport and tests the slide navigator. Run `python3 tests/engines.py` to check both additional engines across all library entries. Run `python3 tests/switching.py` with normal animation timing to check live switching, fragments, map visibility, wheel input, the library and mobile controls.
 
 ## 添加演示 · Add a presentation
 
