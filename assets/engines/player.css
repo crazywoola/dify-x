@@ -11,14 +11,16 @@
   left: 50%;
   bottom: max(13px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  padding: 5px 7px;
+  padding: 6px 8px;
   display: flex;
   align-items: center;
   gap: 1px;
   border-radius: 25px;
-  background: rgba(14, 19, 37, 0.9);
+  background: #121727f2;
   color: white;
-  box-shadow: 0 5px 22px #12152f26;
+  box-shadow:
+    0 8px 28px #040b261f,
+    0 2px 6px #030b251f;
   backdrop-filter: blur(14px);
   border: 1px solid #ffffff30;
   transition:
@@ -65,6 +67,7 @@
   cursor: default;
 }
 .dx-dock output {
+  position: relative;
   font-size: 12px;
   line-height: 1;
   min-width: 48px;
@@ -84,24 +87,17 @@
   height: 13px;
 }
 body:not(.dx-mapped)
-  .dx-idle:not(:hover, :focus-within, :has([aria-expanded="true"])) {
+  .dx-idle:not(
+    :hover,
+    :focus-within,
+    :has([aria-expanded="true"], .dx-target)
+  ) {
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 8px);
 }
 .dx-dock:focus-within {
   opacity: 1;
-}
-@media (max-width: 450px) {
-  .dx-dock {
-    left: auto;
-    right: 10px;
-    transform: none;
-  }
-  body:not(.dx-mapped)
-    .dx-idle:not(:hover, :focus-within, :has([aria-expanded="true"])) {
-    transform: translateY(8px);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .dx-dock {
@@ -243,8 +239,8 @@ html.dx-story .reveal {
   align-items: flex-start;
   justify-content: space-between;
   text-align: left;
-  width: 392px;
-  height: 206px;
+  width: 400px;
+  height: 225px;
   position: absolute;
   left: 0;
   top: 0;
@@ -358,7 +354,7 @@ html.dx-story .reveal {
   .dx-map-header {
     top: 9px;
   }
-  .dx-map-header span {
+  .dx-map-header > div:first-child span {
     display: none;
   }
 }
@@ -387,7 +383,7 @@ html.dx-story .reveal {
   letter-spacing: -0.025em;
   color: white;
 }
-.dx-map-header span {
+.dx-map-header > div:first-child span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -446,12 +442,12 @@ html.dx-story .reveal {
     padding: 0 9px;
     margin-left: 2px;
   }
-  .dx-map-header span {
+  .dx-map-header > div:first-child span {
     max-width: 36vw;
   }
 }
 @media (max-width: 419px) {
-  .dx-map-header span {
+  .dx-map-header > div:first-child span {
     display: none;
   }
 }
@@ -461,18 +457,7 @@ html.dx-story .reveal {
     transition: none !important;
   }
 }
-@media (max-width: 355px) {
-  .dx-dock {
-    padding: 4px;
-    right: 5px;
-  }
-  .dx-dock button {
-    min-width: 31px;
-  }
-  .dx-dock .dx-choice {
-    padding: 0 6px;
-    font-size: 11px;
-  }
+@media (max-width: 365px) {
   .dx-map-header {
     inset: 12px 10px auto;
     gap: 6px;
@@ -530,15 +515,291 @@ html.dx-story .reveal {
   color: #bbc5db;
   margin-top: 3px;
 }
-@media (max-width: 450px) {
-  #dx-picker {
-    left: auto;
-    right: 0;
-  }
-}
 @media (max-height: 290px) {
   #dx-picker {
     max-height: calc(100dvh - 80px);
     overflow: auto;
+  }
+}
+
+/* The timeline is page-based. The line below the number tracks builds
+   within the current page, so stepping through a group never moves the rail. */
+.dx-dock .dx-choice > span:first-child {
+  font:
+    600 11px/1.4 ui-monospace,
+    monospace;
+  color: #a8c7ff;
+}
+.dx-steps::before,
+.dx-steps::after {
+  content: "";
+  position: absolute;
+  inset: auto 5px -7px;
+  border-radius: 4px;
+  background: #ffffff30;
+  height: 2px;
+}
+.dx-steps::after {
+  transform-origin: left;
+  transform: scaleX(var(--dx-step, 0));
+  background: #a3c1ff;
+}
+.dx-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  width: clamp(158px, 20vw, 300px);
+  margin: 0 10px 0 6px;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+}
+.dx-scrubber i {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  background: #ffffff38;
+  border-radius: 2px;
+  pointer-events: none;
+  transition:
+    height 0.14s ease,
+    background-color 0.14s;
+}
+.dx-scrubber .dx-before {
+  background: #799ffd;
+}
+.dx-scrubber .dx-now {
+  height: 14px;
+  background: #bad2ff;
+}
+.dx-scrubber .dx-target {
+  background: #fff;
+  height: 20px;
+}
+.dx-scrubber:has(.dx-target) .dx-now:not(.dx-target) {
+  background: #80aeff;
+  height: 11px;
+}
+.dx-scrubber:focus-visible,
+.dx-dock button:focus-visible {
+  outline: 2px solid #94bcff;
+  outline-offset: 1px;
+}
+.dx-peek {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+  width: min(288px, 75vw, 63dvh);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow:
+    0 14px 38px #08162a36,
+    0 2px 8px #0b143521;
+  border: 1px solid #ffffff30;
+  background: #141a2dfc;
+  pointer-events: none;
+}
+.dx-peek .dx-thumb {
+  border-radius: 10px;
+}
+.dx-peek[hidden] {
+  display: none;
+}
+.dx-peek > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 7px 4px;
+  line-height: 1.4;
+  color: #fff;
+}
+.dx-peek span {
+  font:
+    500 12px ui-monospace,
+    monospace;
+  color: #9bbdff;
+}
+.dx-peek b {
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 550;
+}
+.dx-mapped:has(.dx-target) .dx-caption {
+  opacity: 0;
+}
+.dx-peek.dx-cancel .dx-thumb {
+  opacity: 0.38;
+}
+.dx-peek.dx-cancel b {
+  color: #ffcebc;
+}
+@media (max-width: 560px) {
+  .dx-dock {
+    left: auto;
+    right: 8px;
+    transform: none;
+  }
+  body:not(.dx-mapped)
+    .dx-idle:not(
+      :hover,
+      :focus-within,
+      :has([aria-expanded="true"], .dx-target)
+    ) {
+    transform: translateY(8px);
+  }
+  .dx-dock .dx-name {
+    display: none;
+  }
+  .dx-scrubber {
+    width: calc(100vw - 288px);
+    min-width: 74px;
+    gap: min(1px, calc(30% / var(--dx-count)));
+    margin: 0 6px;
+  }
+  .dx-dock .dx-choice {
+    padding: 0 8px;
+  }
+  #dx-picker {
+    left: auto;
+    right: 0;
+  }
+  .dx-scrubber :is(.dx-target, .dx-now) {
+    box-shadow: 0 0 0 1px #bdd4ff;
+  }
+  .dx-scrubber .dx-target {
+    box-shadow: 0 0 0 1px white;
+    z-index: 1;
+  }
+}
+@media (max-width: 365px) {
+  .dx-dock {
+    padding: 4px;
+  }
+  .dx-dock button {
+    min-width: 30px;
+  }
+  .dx-scrubber {
+    min-width: 58px;
+    margin: 0 4px;
+  }
+  .dx-dock output {
+    font-size: 11px;
+    min-width: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-scrubber i {
+    transition: none;
+  }
+}
+
+/* The room and the full-size page use the same aspect ratio. Only the
+   selected slide grows into view. Keep chrome outside the slide image. */
+.dx-universe:not(.dx-images) .dx-thumb {
+  display: none;
+}
+.dx-images .dx-node .dx-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background-color: white;
+  background-clip: padding-box;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dx-images button.dx-node {
+  border-radius: 14px;
+  padding: 0;
+  border: 0 !important;
+  box-shadow: 0 15px 26px #01061555;
+}
+.dx-images button.dx-node[aria-current="step"],
+.dx-images button.dx-node:is(:focus-visible, :hover) {
+  box-shadow:
+    0 0 0 6px #387dff,
+    0 0 43px #427dffbb;
+}
+.dx-images .dx-node span,
+.dx-images .dx-node b {
+  position: absolute;
+  top: calc(100% + 14px);
+  font-size: var(--dx-label-size, 25px);
+  line-height: 1.2;
+  pointer-events: none;
+}
+.dx-images .dx-node span {
+  left: 2px;
+  color: #9cb9ee;
+}
+.dx-images .dx-node span:after {
+  display: none;
+}
+.dx-images .dx-node b {
+  display: block;
+  left: 1.75em;
+  right: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #d2e3ff;
+}
+.dx-images .dx-node[aria-current="step"] :is(b, span) {
+  color: white;
+}
+.dx-images:not(.dx-visible) .dx-node :is(span, b) {
+  visibility: hidden;
+}
+.dx-images .dx-compact .dx-node b {
+  display: none;
+}
+.dx-images .dx-compact .dx-node span {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dx-loading-previews .dx-images .dx-node .dx-thumb {
+  background: #29395f;
+}
+.dx-map-tools button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.dx-map-tools svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dx-map-tools [data-open] svg {
+  width: 14px;
+  fill: currentColor;
+}
+.dx-map-tools [data-layout][aria-pressed="false"] svg:last-child,
+.dx-map-tools [data-layout][aria-pressed="true"] svg:first-child {
+  display: none;
+}
+.dx-map-tools [data-layout] {
+  margin-right: 6px;
+}
+@media (max-width: 520px) {
+  .dx-map-tools [data-layout] {
+    margin-right: 0;
+  }
+  .dx-map-tools [data-open] span {
+    display: none;
+  }
+  .dx-map-tools [data-open] {
+    width: 38px;
   }
 }

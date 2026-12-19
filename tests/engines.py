@@ -30,7 +30,10 @@ async def check(browser, base, deck, limit):
                 )
                 count = await page.evaluate("Reveal.getSlides().length")
                 if engine == "space":
+                    await page.wait_for_selector(".dx-thumbnails .dx-images")
                     nodes = page.locator(".dx-node")
+                    assert await nodes.locator(".dx-thumb").count() == count
+                    assert await nodes.first.locator(".dx-thumb").is_visible()
                     assert await nodes.count() == count
                     await nodes.nth(4).click()
                     await page.wait_for_function(AT, arg=4)

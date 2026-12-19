@@ -43,7 +43,7 @@ button.dx-menu:focus-visible {
   background: #1645f5;
 }
 .dx-dialog {
-  width: min(94vw, 540px);
+  width: min(94vw, 580px);
   max-height: 90dvh;
   margin: auto;
   padding: 20px;
@@ -55,6 +55,14 @@ button.dx-menu:focus-visible {
   font-size: 15px;
   line-height: 1.45;
   text-align: left;
+}
+.dx-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.dx-dialog > :not(.dx-results) {
+  flex-shrink: 0;
 }
 .dx-dialog::backdrop {
   background: #0d153e75;
@@ -99,8 +107,42 @@ button.dx-menu:focus-visible {
   outline: 2px solid #3457f7;
   outline-offset: -2px;
 }
+.dx-thumb {
+  display: none;
+  background-image: var(--dx-sheet);
+  background-size: var(--dx-grid);
+  background-repeat: no-repeat;
+  aspect-ratio: 16/9;
+}
+.dx-loading-previews .dx-thumb,
+.dx-thumbnails .dx-thumb {
+  display: block;
+}
+.dx-loading-previews .dx-thumb {
+  background-color: #e5eaf3;
+}
+.dx-results .dx-thumb {
+  flex: 0 0 clamp(58px, 11vw, 84px);
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px #111e4221,
+    0 2px 6px #1429600d;
+}
+.dx-results [aria-current="page"] .dx-thumb {
+  box-shadow: 0 0 0 2px #315af4;
+}
+.dx-results b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .dx-results {
-  max-height: 36dvh;
+  height: min(39dvh, 418px);
+  min-height: min(22dvh, 110px);
   overflow: auto;
   overscroll-behavior: contain;
   margin: 12px 0;
@@ -108,10 +150,14 @@ button.dx-menu:focus-visible {
 .dx-results button {
   justify-content: start;
   width: 100%;
-  padding: 11px 12px;
+  padding: 9px 12px;
   border-radius: 10px;
   text-align: left;
   overflow-wrap: anywhere;
+}
+.dx-results button span {
+  flex: none;
+  white-space: nowrap;
 }
 .dx-results button span,
 .dx-dialog kbd {

@@ -26,6 +26,58 @@ const DifyDeck = (() => {
     unmount,
     revision = 0;
 
+  // All preview surfaces share one local sheet for this deck and language.
+  // Titles and keyboard navigation remain available if it hasn't been built.
+  const columns = 5;
+  let sheet, rows, originals;
+  function loadPreviews() {
+    if (sheet) return sheet;
+    if (originals) {
+      root.classList.add("dx-thumbnails");
+      return Promise.resolve(true);
+    }
+    root.classList.add("dx-loading-previews");
+    const folder = new URL(".", location.href).pathname.split("/").at(-2);
+    const page = location.pathname.endsWith("index_en.html")
+      ? "index_en"
+      : "index";
+    const image = new Image();
+    image.src = new URL("../thumbnails/" + folder + "-" + page + ".webp", base);
+    sheet = image
+      .decode()
+      .then(() => {
+        if (
+          image.naturalWidth !== 400 * columns ||
+          image.naturalHeight !== 225 * rows
+        )
+          return false;
+        root.style.setProperty("--dx-sheet", 'url("' + image.src + '")');
+        root.style.setProperty(
+          "--dx-grid",
+          columns * 100 + "% " + rows * 100 + "%",
+        );
+        root.classList.add("dx-thumbnails");
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => root.classList.remove("dx-loading-previews"));
+    return sheet;
+  }
+  function previewTile(i, el = document.createElement("i")) {
+    el.classList.add("dx-thumb");
+    el.setAttribute("aria-hidden", "true");
+    if (originals) {
+      el.style.backgroundSize = "contain";
+      el.style.backgroundPosition = "center";
+      el.style.backgroundImage = 'url("' + originals[i] + '")';
+      return el;
+    }
+    const x = (i % columns) / (columns - 1);
+    const y = Math.floor(i / columns) / Math.max(1, rows - 1);
+    el.style.backgroundPosition = x * 100 + "% " + y * 100 + "%";
+    return el;
+  }
+
   function settings(id) {
     if (id === "classic" || id === "scroll")
       return {
@@ -111,6 +163,18 @@ const DifyDeck = (() => {
       if (startOnMap) root.classList.add("dx-loading-map");
       document.body.classList.toggle("dx-audience", audience);
       const slides = Array.from(leaves);
+      rows = Math.ceil(slides.length / columns);
+      if (
+        slides.every(
+          (s) =>
+            s.dataset.backgroundImage && s.dataset.backgroundSize === "contain",
+        )
+      ) {
+        originals = slides.map(
+          (s) => new URL(s.dataset.backgroundImage, location.href).href,
+        );
+      }
+      if (startOnMap) loadPreviews();
       // An explicit link should win over a previously saved scroll position.
       const [title, fragment] = openingHash.split("/");
       const target = slides.find((s) => s.dataset.id === title);
@@ -240,6 +304,8 @@ const DifyDeck = (() => {
           text,
           reduced,
           slideTitle,
+          previewTile,
+          loadPreviews,
           startOnMap: initial && startOnMap && !h && !v && !(f >= 0),
           switchEngine,
         });
@@ -402,7 +468,9 @@ const DifyDeck = (() => {
       const row = document.createElement("button");
       const num = document.createElement("span");
       num.textContent = String(i + 1).padStart(2, "0");
-      row.append(num, title);
+      const label = document.createElement("b");
+      label.textContent = title;
+      row.append(num, previewTile(i), label);
       row.onclick = () => {
         dialog.close();
         // Deactivating scroll view replaces all section nodes.
@@ -410,7 +478,7 @@ const DifyDeck = (() => {
           '.reveal section[data-id="' + CSS.escape(s.dataset.id) + '"]',
         );
         if (live) {
-          goTo(live);
+          if (live !== Reveal.getCurrentSlide()) goTo(live);
           document.dispatchEvent(new Event("dx-focus"));
         }
       };
@@ -433,6 +501,17 @@ const DifyDeck = (() => {
     dialog.onkeydown = (e) => {
       if (!dialog.open) return;
       e.stopPropagation();
+      // Return the keyboard to the player before the next key arrives.
+      if (
+        e.key === "Escape" &&
+        !e.isComposing &&
+        (e.target !== input || !input.value)
+      ) {
+        e.preventDefault();
+        e.target.blur();
+        dialog.close();
+        return;
+      }
       const visible = rows.filter(({ row }) => !row.hidden);
       if (!visible.length) return;
       if (e.target === input && e.key === "Enter" && !e.isComposing) {
@@ -503,6 +582,7 @@ const DifyDeck = (() => {
           s.dataset.id === current.dataset.id ? "page" : "false",
         ),
       );
+      loadPreviews();
       dialog.showModal();
       list
         .querySelector("[aria-current=page]")

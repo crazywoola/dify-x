@@ -1,3 +1,5 @@
+import { createScrubber } from "./scrubber.js";
+
 // One active input driver, with Reveal as the owner of slides and fragments.
 export function start(context) {
   const { engine, slides, driver, text, reduced, switchEngine } = context;
@@ -28,7 +30,7 @@ export function start(context) {
     ],
   };
   bar.innerHTML = `
- <button class="dx-choice" aria-expanded="false" aria-controls="dx-picker" title="${text("切换演示引擎", "Switch playback engine")}">${spatial ? "02" : "01"} ${choices[engine][0]}<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+ <button class="dx-choice" aria-expanded="false" aria-controls="dx-picker" title="${text("切换演示引擎", "Switch playback engine")}"><span>${spatial ? "02" : "01"}</span><span class="dx-name">${choices[engine][0]}</span><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
  <div id="dx-picker" role="group" aria-label="${text("演示引擎", "Playback engine")}" hidden>
  ${Object.entries(choices)
    .map(
@@ -42,9 +44,10 @@ export function start(context) {
    .join("")}
  </div>
  <button data-prev aria-label="${text("上一步", "Previous")}"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+ <div class="dx-scrubber" role="slider" tabindex="0" aria-valuemin="1"></div>
  <output></output>
  <button data-next aria-label="${text("下一步", "Next")}"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
- ${spatial ? '<button data-map><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>' : ""}`;
+ <button data-map><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>`;
   const find = (selector) => bar.querySelector(selector);
   const choice = find(".dx-choice");
   const picker = find("#dx-picker");
@@ -52,6 +55,39 @@ export function start(context) {
   const next = find("[data-next]");
   const count = find("output");
   document.body.append(bar);
+  function seek(i) {
+    if (Reveal.isOverview()) Reveal.toggleOverview(false);
+    if (i !== index()) jump(i);
+    if (spatial) document.dispatchEvent(new Event("dx-focus"));
+  }
+  const scrubber = createScrubber({ ...context, bar, signal, seek });
+  if (!spatial) {
+    const overview = find("[data-map]");
+    overview.title = overview.ariaLabel = text(
+      "缩略图总览 (O)",
+      "Overview (O)",
+    );
+    overview.onclick = () => Reveal.toggleOverview();
+    const mark = () =>
+      overview.setAttribute("aria-pressed", Reveal.isOverview());
+    mark();
+    for (const event of ["overviewshown", "overviewhidden"]) {
+      Reveal.on(event, mark);
+      signal.addEventListener("abort", () => Reveal.off(event, mark), {
+        once: true,
+      });
+    }
+  }
+  const groups = slides.map(
+    (slide) =>
+      new Set(
+        [...slide.querySelectorAll(".fragment:not(.disabled)")].map(
+          (f) => f.dataset.fragmentIndex,
+        ),
+      ).size,
+  );
+  choice.ariaLabel =
+    text("切换演示引擎", "Switch playback engine") + " · " + choices[engine][0];
 
   function menu(open) {
     choice.setAttribute("aria-expanded", open);
@@ -130,7 +166,14 @@ export function start(context) {
 
   function sync(i = index(), onMap = false) {
     if (signal.aborted) return;
+    if (onMap) scrubber.close();
+    scrubber.sync(i);
     count.textContent = i + 1 + " / " + slides.length;
+    if (!onMap && groups[i]) {
+      const progress = ((Reveal.getIndices().f ?? -1) + 2) / (groups[i] + 1);
+      count.style.setProperty("--dx-step", Math.min(1, progress));
+      count.classList.add("dx-steps");
+    } else count.classList.remove("dx-steps");
     const fragments = Reveal.availableFragments();
     previous.disabled = i === 0 && (onMap || !fragments.prev);
     next.disabled = i === slides.length - 1 && (onMap || !fragments.next);
@@ -148,6 +191,7 @@ export function start(context) {
     const now = performance.now();
     const rapid = now - lastTime < 140;
     lastTime = now;
+    scrubber.close();
     const fromMap = document.body.classList.contains("dx-mapped");
     queueMicrotask(() => sync());
     if (

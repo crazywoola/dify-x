@@ -130,10 +130,99 @@ def wheel(page, base):
     assert position(page) == [1, -1]
 
 
+def timeline(page, base):
+    open_workshop(page, base, "story", "#/1/0/1")
+    rail = page.locator(".dx-scrubber")
+    rect = rail.bounding_box()
+    count = page.evaluate("Reveal.getSlides().length")
+    page.evaluate("window.changes = 0; Reveal.on('slidechanged', () => window.changes++)")
+
+    def hover(i):
+        x = rect["x"] + (i + 0.5) / count * rect["width"]
+        page.mouse.move(x, rect["y"] + rect["height"] / 2)
+        page.wait_for_selector(".dx-thumbnails .dx-peek .dx-thumb")
+        assert rail.get_attribute("aria-valuenow") == str(i + 1)
+        assert page.locator(".dx-peek span").text_content() == f"{i+1:02d}"
+
+    for cancel in ("Escape", "leave", None):
+        hover(1)
+        page.mouse.down()
+        hover(count - 1)
+        # Loading a font may cause Reveal to report a new internal scale.
+        page.evaluate("Reveal.getRevealElement().dispatchEvent(new Event('resize', {bubbles:true}))")
+        assert page.locator(".dx-peek").is_visible()
+        hover(4)
+        assert page.evaluate("window.changes") == 0
+        assert position(page) == [1, 1]
+        if cancel == "Escape":
+            page.keyboard.press("Escape")
+        elif cancel == "leave":
+            page.mouse.move(rect["x"] + 25, rect["y"] - 125)
+        page.mouse.up()
+        assert not page.locator(".dx-peek").is_visible()
+        if cancel:
+            assert position(page) == [1, 1]
+    assert page.evaluate("window.changes") == 1
+    assert position(page)[0] == 4
+    rail.focus()
+    page.keyboard.press("Home")
+    page.keyboard.press("ArrowRight")
+    assert position(page)[0] == 4
+    page.keyboard.press("Enter")
+    assert position(page) == [1, -1]
+    assert page.evaluate("window.changes") == 2
+    page.mouse.move(0, 0)
+    page.click("[data-map]")
+    page.wait_for_function("Reveal.isOverview()")
+    hover(5)
+    page.mouse.down()
+    page.mouse.up()
+    page.wait_for_function("!Reveal.isOverview() && Reveal.getIndices().h === 5")
+
+
+def thumbnails(page, base):
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_workshop(page, base, "space", "#/1/0/1")
+    page.keyboard.press("m")
+    page.wait_for_selector(".dx-results [aria-current=page] .dx-thumb")
+    dock = page.locator(".dx-dock").bounding_box()
+    page.keyboard.press("Escape")
+    page.keyboard.press("o")
+    page.wait_for_selector(".dx-images.dx-visible")
+    assert dock == page.locator(".dx-dock").bounding_box()
+    first = page.locator("#dx-node-0 .dx-thumb")
+    assert first.is_visible()
+    page.click("[data-layout]")
+    assert not first.is_visible()
+    page.click("[data-layout]")
+    assert first.is_visible()
+    page.keyboard.press("Escape")
+    assert position(page) == [1, 1]
+    page.keyboard.press("m")
+    page.fill(".dx-dialog input", "2")
+    page.keyboard.press("Enter")
+    assert position(page) == [1, 1]
+
+
+def missing_previews(page, base):
+    page.route("**/thumbnails/*.webp", lambda route: route.abort())
+    open_workshop(page, base, "space")
+    page.wait_for_selector(".dx-visible:not(.dx-images) .dx-node b")
+    assert not page.locator("[data-layout]").is_visible()
+    page.click("#dx-node-4")
+    assert position(page)[0] == 4
+    page.locator(".dx-scrubber").hover()
+    assert page.locator(".dx-peek b").is_visible()
+    assert not page.locator(".dx-peek .dx-thumb").is_visible()
+
+
 def run(base):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        for test in (library, live_switch, picker_and_reader, spatial, wheel):
+        for test in (
+            library, live_switch, picker_and_reader, spatial, wheel,
+            timeline, thumbnails, missing_previews,
+        ):
             page = browser.new_page(reduced_motion="no-preference")
             page.set_default_timeout(10000)
             errors = []

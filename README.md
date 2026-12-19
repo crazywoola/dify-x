@@ -33,6 +33,10 @@ Select a card to open a deck, or use the eye button to preview it in place. Use 
 
 The library starts in Story and remembers your selection. Use the engine name on the bottom bar or press **M** to switch in place, keeping the current slide and fragment. A Space URL with a slide hash opens the slide directly. Both engines respect reduced motion.
 
+两种引擎都可以悬停或拖动底栏进度条查看页面，松手跳转。向上移开再松手或按 **Esc** 取消。用 **Tab** 聚焦进度条后，方向键预览，**Enter** 确认。页码下的细线表示当前页的分步进度。按 **O** 打开总览，02 的右上角可以在缩略图与标题之间切换。
+
+In either engine, hover or drag along the timeline to preview a slide. Release to jump, or drag up and release to cancel. With the timeline focused, use arrows to preview, **Enter** to jump and **Esc** to cancel. The short line below the counter shows progress within the slide. Press **O** for an overview. In Space, use the top-right toolbar to switch between images and titles.
+
 ## 放映与阅读 · Present and read
 
 每份演示左下角的目录按钮可以搜索正文、跳转页码、复制当前页链接或切换阅读模式。经典模式在手机上默认连续滚动，点目录中的「逐页放映」可以恢复单页浏览。只有中英文使用相同页面标识的演示会在切换语言时保留位置。
@@ -63,9 +67,19 @@ Use `?lang=zh` or `?lang=en` to override the saved language. On a first visit, t
 
 Story uses GSAP and ScrollTrigger under the [GSAP standard license](https://gsap.com/standard-license/). Space uses [Three.js](assets/engines/vendor/three-LICENSE) for path geometry and an adapted [impress.js](assets/engines/vendor/impress.js-LICENSE) camera for CSS 3D. The host controls keyboard input, URL and viewport settings. To rebuild the two local bundles from pinned npm packages, run `node assets/engines/vendor/build.mjs`.
 
+### 页面缩略图 · Slide previews
+
+目录、时间轴和三维画布共用当前课件的静态缩略图。截图使用默认主题，分步内容全部展开。修改课件后，运行以下命令更新对应的 WebP 文件。省略路径可更新全部课件。新加坡场次直接复用现有图片。
+
+The navigator, timeline and map load one local sheet per deck and language on demand. Images show the default theme with fragments revealed. A missing sheet falls back to titles. Regenerate previews after editing slides using Python, Playwright, Chromium and Pillow. Run without paths to rebuild all sheets. The Singapore deck uses its existing images.
+
+```sh
+python3 scripts/thumbnails.py milvus/index.html milvus/index_en.html
+```
+
 ### 回归检查 · Regression check
 
-Run `python3 tests/slides.py` with Playwright for Python and Chromium installed. The test starts a local server, visits each slide at 1440 × 810, checks navigation and text bounds, then switches to a phone viewport and tests the slide navigator. Run `python3 tests/engines.py` to check both additional engines across all library entries. Run `python3 tests/switching.py` with normal animation timing to check live switching, fragments, map visibility, wheel input, the library and mobile controls.
+Run `python3 tests/slides.py` with Playwright for Python and Chromium installed. The test starts a local server, visits each slide at 1440 × 810, checks navigation and text bounds, then switches to a phone viewport and tests the slide navigator. Run `python3 tests/engines.py` to check both additional engines across all library entries. Run `python3 tests/switching.py` with normal animation timing to check live switching, fragments, map visibility, wheel input, the library, mobile controls, timeline cancellation and preview fallback.
 
 ## 添加演示 · Add a presentation
 

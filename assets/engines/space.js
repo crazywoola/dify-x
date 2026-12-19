@@ -2,22 +2,31 @@ import { impress, Vector3, CatmullRomCurve3 } from "./vendor/camera.js";
 
 // Lay out a serpentine route in world space. The camera flies through the same
 // coordinates that Three.js uses for the connections, with no WebGL requirement.
-const pitchX = 488,
-  pitchY = 294,
-  width = 540,
-  height = 320;
+const pitchX = 496,
+  pitchY = 334,
+  width = 400,
+  height = 225;
 function layout(nodes, overview, edges) {
   const count = nodes.length;
-  const w = Math.max(275, innerWidth - 70),
-    h = Math.max(160, innerHeight - 230);
-  const cols = Math.min(
-    count,
-    Math.max(2, Math.round(Math.sqrt((((count * w) / h) * pitchY) / pitchX))),
-  );
+  const w = Math.max(275, innerWidth - (innerWidth < 600 ? 34 : 70)),
+    h = Math.max(160, innerHeight - (innerHeight < 420 ? 160 : 218));
+  // Use the whole available area, including on portrait screens where
+  // rounding an ideal column count can leave a nearly empty extra row.
+  let cols = 1,
+    scale = Infinity;
+  for (let c = 1; c <= count; c++) {
+    const candidate = Math.max(
+      (c * pitchX) / w,
+      (Math.ceil(count / c) * pitchY) / h,
+    );
+    if (candidate < scale) {
+      cols = c;
+      scale = candidate;
+    }
+  }
   const rows = Math.ceil(count / cols);
   const fit = Math.min(innerWidth / width, innerHeight / height, 4);
-  overview.dataset.scale =
-    Math.max((cols * pitchX) / w, (rows * pitchY) / h) * fit * 1.04;
+  overview.dataset.scale = scale * fit * 1.04;
   const points = nodes.map((node, i) => {
     const r = Math.floor(i / cols),
       c = r % 2 ? cols - 1 - (i % cols) : i % cols;
@@ -42,19 +51,15 @@ function layout(nodes, overview, edges) {
   for (let i = 1; i < count; i++) {
     const a = points[i - 1].clone(),
       b = points[i].clone();
+    // Round each turn outside the grid, clear of the slide captions.
     const across = a.y === b.y;
-    if (across) {
-      const offset = 166 * Math.sign(b.x - a.x);
-      a.x += offset;
-      b.x -= offset;
-    } else {
-      a.y += 76;
-      b.y -= 76;
-    }
+    const sign = across ? Math.sign(b.x - a.x) : Math.sign(a.x) || 1;
+    a.x += sign * 166;
+    b.x += (across ? -1 : 1) * sign * 166;
     const middle = a.clone().lerp(b, 0.5);
     if (across) middle.y += 10 * Math.cos(i);
-    else middle.x += 10 * Math.sign(a.x);
-    const line = new CatmullRomCurve3([a, middle, b]).getPoints(12);
+    else middle.x += 102 * sign;
+    const line = new CatmullRomCurve3([a, middle, b]).getPoints(16);
     path.push(
       "M" +
         line
@@ -77,6 +82,8 @@ export function mount({
   signal,
   sync,
   slideTitle,
+  previewTile,
+  loadPreviews,
 }) {
   if (!impress.supported) throw new Error("CSS 3D unavailable");
   const map = document.createElement("div");
@@ -89,10 +96,14 @@ export function mount({
  <div class="dx-map-header">
   <div><strong>${text("三维画布", "Spatial canvas")}</strong><span></span></div>
   <div class="dx-map-tools">
+    <button data-layout hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 6-6 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1"/></svg>
+    </button>
     <button data-minus aria-label="${text("缩小", "Zoom out")}">−</button>
     <button data-reset>${text("全景", "Fit")}</button>
     <button data-plus aria-label="${text("放大", "Zoom in")}">+</button>
-    <button data-open>${text("进入放映", "Present")} →</button>
+    <button data-open aria-label="${text("进入放映", "Present")}"><span>${text("进入放映", "Present")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button>
   </div>
  </div>`;
   const find = (s) => map.querySelector(s);
@@ -115,8 +126,9 @@ export function mount({
     number.textContent = String(i + 1).padStart(2, "0");
     const label = document.createElement("b");
     label.textContent = title;
-    node.append(number, label);
+    node.append(number, label, previewTile(i));
     node.title = title;
+    node.setAttribute("aria-label", number.textContent + " · " + title);
     node.onclick = () => select(i);
     node.onpointerenter = (e) => {
       if (e.pointerType === "mouse" && !e.buttons && open) describe(i);
@@ -127,6 +139,15 @@ export function mount({
     root.append(node);
     return node;
   });
+  const layoutButton = find("[data-layout]");
+  function setLayout(titles) {
+    map.classList.toggle("dx-images", !titles);
+    layoutButton.setAttribute("aria-pressed", titles);
+    layoutButton.ariaLabel = layoutButton.title = titles
+      ? text("查看缩略图", "Show previews")
+      : text("查看标题", "Show titles");
+  }
+  layoutButton.onclick = () => setLayout(map.classList.contains("dx-images"));
   document.body.append(map);
   layout(nodes, overview, edges);
   const camera = impress(root.id);
@@ -139,6 +160,16 @@ export function mount({
     zoom = 1,
     x = 0,
     y = 0;
+  function labelSize() {
+    const fit = Math.min(innerWidth / width, innerHeight / height, 4);
+    const scale = (fit * zoom) / Number(overview.dataset.scale);
+    // Keep the page number legible at fit. Titles return as we zoom in.
+    pan.classList.toggle("dx-compact", scale < 0.275);
+    pan.style.setProperty(
+      "--dx-label-size",
+      Math.max(23, Math.min(65, 10.5 / scale)) + "px",
+    );
+  }
   function move() {
     const boundX = (innerWidth * zoom) / 2,
       boundY = (innerHeight * zoom) / 2;
@@ -150,13 +181,16 @@ export function mount({
   function reset() {
     x = y = 0;
     zoom = 1;
+    labelSize();
     move();
   }
   function scale(factor, cx = 0, cy = 0) {
     const next = Math.min(5, Math.max(0.55, zoom * factor));
     x = cx - ((cx - x) * next) / zoom;
     y = cy - ((cy - y) * next) / zoom;
+    const changed = zoom !== next;
     zoom = next;
+    if (changed) labelSize();
     move();
   }
   // The highlighted node is a pending choice. Browsing the map must
@@ -184,6 +218,14 @@ export function mount({
     if (open) return;
     panMotion?.cancel();
     open = true;
+    if (layoutButton.hidden) {
+      setLayout(false);
+      loadPreviews().then((ready) => {
+        if (signal.aborted) return;
+        if (ready) layoutButton.hidden = false;
+        else setLayout(true);
+      });
+    }
     reset();
     mark();
     // Position the hidden camera once on entry, not on every slide change.
@@ -300,7 +342,8 @@ export function mount({
   window.addEventListener("pointercancel", release, { signal });
   window.addEventListener(
     "resize",
-    () => {
+    (e) => {
+      if (e.target !== window) return;
       layout(nodes, overview, edges);
       reset();
       camera.goto(open ? overview : nodes[index()], 0);
